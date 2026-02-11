@@ -58,7 +58,7 @@ spring:
             enable: true
 
 jwt:
-  secretKey: lvzCf61j4U9su4FSyzzjRS6yOVKwUCwxxS9y59h5rGQ=
+  secretKey: XQE8EqXc/LmVzh61R4HcGgCR5SpkoYMpBLSHIbrZl2Q=
   expirationMs: 3600000  # Token expiration in milliseconds (1 hour) 
   refreshExpirationMs: 86400000  # Refresh token expiration (24 hours)
 
