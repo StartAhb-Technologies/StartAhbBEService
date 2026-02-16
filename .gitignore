@@ -1,6 +1,10 @@
 HELP.md
 target/
+<<<<<<< HEAD
 !.mvn/wrapper/maven-wrapper.jar
+=======
+.mvn/wrapper/maven-wrapper.jar
+>>>>>>> 7faaee7301fb9d891d81dc3563f7c72cec02c7f1
 !**/src/main/**/target/
 !**/src/test/**/target/
 
