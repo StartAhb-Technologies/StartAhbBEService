@@ -55,6 +55,8 @@ public class WebSecurityConfig {
                                 "/api/hr/signup"
                         ).permitAll()
 
+ //                         Feign Client
+                        .requestMatchers("/internal/**").permitAll()
 
                         // Existing public endpoints
                         .requestMatchers(
@@ -63,10 +65,16 @@ public class WebSecurityConfig {
                                 "/api/v1/users/reset-password"
                         ).permitAll()
 
+                                .requestMatchers("/api/v1/permissions/**")
+                                .hasAnyAuthority("ROLE_USER","ROLE_EMP","ROLE_ADMIN","ROLE_ORG")
+
 
                         // Protected endpoints
                         .requestMatchers("/api/v1/users/**")
-                        .hasAnyRole("USER", "ADMIN", "INSTRUCTOR", "ORG")
+                        .hasAnyRole("USER", "ADMIN", "INSTRUCTOR", "ORG","EMP")
+
+                        .requestMatchers("/api/v1/profile/**")
+                        .hasAnyRole("USER","ORG", "ADMIN")
 
                         .anyRequest().authenticated()
                 )

@@ -1,22 +1,18 @@
 package com.example.Start_up_crm_client_service.controller;
 
-import com.example.Start_up_crm_client_service.entity.ClientHr;
+import com.example.Start_up_crm_client_service.dto.ClientHrResponse;
 import com.example.Start_up_crm_client_service.entity.Employee;
-import com.example.Start_up_crm_client_service.repository.ClientHrRepository;
+import com.example.Start_up_crm_client_service.service.ClientHrService;
 import com.example.Start_up_crm_client_service.service.EmployeeService;
-import com.example.Start_up_crm_client_service.util.JwtTokenUtil;
-import io.jsonwebtoken.Claims;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import java.util.Map;
-
 
 import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/employees")
 @RequiredArgsConstructor
@@ -24,66 +20,105 @@ import java.util.List;
 public class EmployeeController {
 
     private final EmployeeService employeeService;
-    private final ClientHrRepository clientHrRepository;
-    private final JwtTokenUtil jwtTokenUtil;
+    private final ClientHrService clientHrService;
 
+    // ─────────────────────────────────────────────────────────────
+    // ADD EMPLOYEE
+    // ─────────────────────────────────────────────────────────────
 
-    // 🔐 Only ORG can add employee
     @PostMapping("/add")
     @PreAuthorize("hasAuthority('ROLE_ORG')")
-    public Employee addEmployee(@RequestBody Employee employee,
-                                Authentication authentication) {
+    public ResponseEntity<?> addEmployee(
+            @RequestBody Employee employee,
+            Authentication authentication) {
 
-        // Get logged-in ORG email from JWT
-        String email = authentication.getName();
+        Map<String, String> hrData = fetchHrData(authentication);
 
-        // Fetch ORG (HR) from DB
-        ClientHr hr = clientHrRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("ORG not found"));
+        employee.setClientCode(hrData.get("clientCode"));
+        employee.setCompanyName(hrData.get("companyName"));
 
-        // Automatically set company details
-        employee.setClientCode(hr.getClient().getClientCode());
-        employee.setCompanyName(hr.getClient().getCompanyName());
-
-        return employeeService.addEmployee(employee);
+        return ResponseEntity.ok(Map.of(
+                "message", "Employee added successfully",
+                "employee", employeeService.addEmployee(employee)
+        ));
     }
+
+    // ─────────────────────────────────────────────────────────────
+    // GET ALL EMPLOYEES
+    // ─────────────────────────────────────────────────────────────
 
     @GetMapping("/all")
     @PreAuthorize("hasAuthority('ROLE_ORG')")
-    public ResponseEntity<?> getEmployees(Authentication authentication) {
-
-        // 1️⃣ Get logged-in email from security context
-        String email = authentication.getName();
-
-        // 2️⃣ Fetch HR (ClientHr) using email
-        ClientHr hr = clientHrRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("HR not found"));
-
-        // 3️⃣ Fetch employees by clientCode & companyName
-        List<Employee> employees =
-                employeeService.getByClientCodeAndCompany(
-                        hr.getClientCode(),
-                        hr.getCompanyName()
-                );
-
-        return ResponseEntity.ok(employees);
+    public ResponseEntity<List<Employee>> getEmployees(Authentication authentication) {
+        Map<String, String> hrData = fetchHrData(authentication);
+        return ResponseEntity.ok(employeeService.getByClientCodeAndCompany(
+                hrData.get("clientCode"), hrData.get("companyName")));
     }
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String> deleteEmployee(
+
+    // ─────────────────────────────────────────────────────────────
+    // GET SINGLE EMPLOYEE
+    // ─────────────────────────────────────────────────────────────
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    public ResponseEntity<Employee> getEmployee(
+            @PathVariable Long id, Authentication authentication) {
+        Map<String, String> hrData = fetchHrData(authentication);
+        return ResponseEntity.ok(
+                employeeService.getByIdAndClientCode(id, hrData.get("clientCode")));
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // UPDATE EMPLOYEE
+    // ─────────────────────────────────────────────────────────────
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    public ResponseEntity<?> updateEmployee(
             @PathVariable Long id,
+            @RequestBody Employee employee,
             Authentication authentication) {
 
+        Map<String, String> hrData = fetchHrData(authentication);
+        employee.setClientCode(hrData.get("clientCode"));
+        employee.setCompanyName(hrData.get("companyName"));
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Employee updated successfully",
+                "employee", employeeService.updateEmployee(id, employee, hrData.get("clientCode"))
+        ));
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // DELETE EMPLOYEE
+    // ─────────────────────────────────────────────────────────────
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    public ResponseEntity<?> deleteEmployee(
+            @PathVariable Long id, Authentication authentication) {
+
+        Map<String, String> hrData = fetchHrData(authentication);
+        employeeService.deleteEmployee(id, hrData.get("clientCode"), hrData.get("companyName"));
+        return ResponseEntity.ok(Map.of("message", "Employee deleted successfully"));
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // PRIVATE HELPER — calls AuthService via Feign
+    // ─────────────────────────────────────────────────────────────
+
+    @SuppressWarnings("unchecked")
+    private Map<String, String> fetchHrData(Authentication authentication) {
+        // ✅ authentication.getName() returns email string because
+        //    JwtRequestFilter sets email string as principal (not JwtPrincipal object)
         String email = authentication.getName();
 
-        ClientHr hr = clientHrRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("HR not found"));
+        ClientHrResponse<Map<String, String>> response = clientHrService.getHrByEmail(email);
 
-        employeeService.deleteEmployee(
-                id,
-                hr.getClientCode(),
-                hr.getCompanyName()
-        );
+        if (!response.isSuccess() || response.getData() == null) {
+            throw new RuntimeException("HR not found in AuthService for: " + email);
+        }
 
-        return ResponseEntity.ok("Employee deleted successfully");
+        return (Map<String, String>) response.getData();
     }
 }
