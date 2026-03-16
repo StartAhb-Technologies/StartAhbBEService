@@ -1,0 +1,28 @@
+package com.startahb.crm.tracking.repository;
+
+
+import com.startahb.crm.tracking.entity.timesheet.Timesheet;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Repository
+public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
+
+    boolean existsByUserIdAndStartDateAndEndDate(Long userId, LocalDate startDate, LocalDate endDate);
+
+    Timesheet findByUserIdAndStartDateAndEndDate(Long userId, LocalDate startDate, LocalDate endDate);
+    @Query(value = "select t.start_date,t.end_date,t.total_hours,t.timesheet_type,t.is_editable " +
+            "from timesheet t where t.user_id=:userId and t.start_date=:startDate and t.end_date=:endDate",
+            nativeQuery = true)
+    Object getTimesheet(@Param("userId") Long userId,
+                        @Param("startDate") LocalDate startDate,
+                        @Param("endDate") LocalDate endDate);
+
+    List<Timesheet> findByUserId(Long userId);
+}
+
