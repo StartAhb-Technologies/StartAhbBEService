@@ -33,7 +33,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/startup_crm_client
     username: root
-    password: root
+    password: CHITTi14@siri
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -59,7 +59,7 @@ spring:
             enable: true
 
 jwt:
-  secretKey: d6JnsQzWHtweFjBpaEsoZ0b2B7rSwKWNYc3ntoED0F0=
+  secretKey: 1Vp8QA5jQp9CDoCYSU3k2gZOGMZMcs+an7N3H9xWZiM=
   expirationMs: 3600000
   refreshExpirationMs: 86400000
 
