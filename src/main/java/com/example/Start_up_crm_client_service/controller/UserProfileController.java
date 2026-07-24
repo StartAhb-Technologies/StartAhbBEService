@@ -12,7 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/profile")
 @RequiredArgsConstructor
-@CrossOrigin("*")
+// @CrossOrigin("*")
 public class UserProfileController {
 
     private final UserProfileService service;

@@ -17,7 +17,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/employees")
 @RequiredArgsConstructor
-@CrossOrigin("*")
+// @CrossOrigin("*")
 public class EmployeeController {
 
     private final EmployeeService employeeService;
