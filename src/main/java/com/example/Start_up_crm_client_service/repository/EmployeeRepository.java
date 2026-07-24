@@ -21,6 +21,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     // ── Counts ─────────────────────────
     Long countByClientCode(String clientCode);
 
+
     Long countByClientCodeAndStatus(String clientCode, String status);
 
     // ── Analytics ─────────────────────────

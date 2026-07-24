@@ -36,6 +36,10 @@ public interface AuthServiceClient {
             @RequestBody Map<String, String> request
     );
 
+    @GetMapping("/auth/users/email/{email}")
+    UserDto getUserByEmail(@PathVariable String email);
+
+}
     @GetMapping("/employees/email/{email}")
     EmployeeResponse getEmployeeByEmail(
             @PathVariable("email") String email
