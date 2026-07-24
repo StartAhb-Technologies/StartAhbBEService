@@ -35,7 +35,7 @@ public interface AuthServiceClient {
 
 
 
-    @GetMapping("/employees/email/{email}")
-    EmployeeResponse getEmployeeByEmail(@PathVariable String email);
+    @GetMapping("/auth/users/email/{email}")
+    UserDto getUserByEmail(@PathVariable String email);
 
 }
