@@ -38,6 +38,7 @@ public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
+               .cors(Customizer.withDefaults())
                // .cors(Customizer.withDefaults())
                 .cors(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
@@ -111,25 +112,23 @@ public class WebSecurityConfig {
     }
 
     // ================= CORS =================
-//    @Bean
+//   @Bean
 //    public CorsConfigurationSource corsConfigurationSource() {
 //
-//        CorsConfiguration configuration = new CorsConfiguration();
-//
+//       CorsConfiguration configuration = new CorsConfiguration();
+////
 //        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
 //        configuration.setAllowedMethods(
 //                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
 //        );
 //        configuration.setAllowedHeaders(List.of("*"));
-//        configuration.setAllowCredentials(true);
+//       configuration.setAllowCredentials(true);
 //
-//        UrlBasedCorsConfigurationSource source =
-//                new UrlBasedCorsConfigurationSource();
+//       UrlBasedCorsConfigurationSource source =
+//               new UrlBasedCorsConfigurationSource();
 //
-//        source.registerCorsConfiguration("/**", configuration);
-//
-//        return source;
-//    }
+//       source.registerCorsConfiguration("/**", configuration);
+//        return source;}
 
     // ================= BEANS =================
 
