@@ -39,7 +39,10 @@ public class WebSecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                // .cors(Customizer.withDefaults())
+                .cors(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(req -> req
 
                         // ✅ Allow preflight
@@ -60,6 +63,7 @@ public class WebSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/employees/profile").authenticated()
 
                         // All employee endpoints (secured)
+                        .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/api/employees/**").authenticated()
 
                         // 🔥 NEW PROFILE ENDPOINTS
