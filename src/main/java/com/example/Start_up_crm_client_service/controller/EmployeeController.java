@@ -1,7 +1,7 @@
 package com.example.Start_up_crm_client_service.controller;
 
-import com.example.Start_up_crm_client_service.dto.AddEmployeeRequest;
-import com.example.Start_up_crm_client_service.dto.EmployeeResponse;
+import com.example.Start_up_crm_client_service.dto.*;
+
 import com.example.Start_up_crm_client_service.security.JwtPrincipal;
 import com.example.Start_up_crm_client_service.service.ClientHrService;
 import com.example.Start_up_crm_client_service.service.EmployeeService;
@@ -24,10 +24,10 @@ public class EmployeeController {
     private final ClientHrService clientHrService;
 
     // ── CREATE EMPLOYEE ─────────────────────────
-    @PostMapping("/add")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PostMapping(value = "/add", consumes = {"multipart/form-data"})
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<EmployeeResponse> addEmployee(
-            @RequestBody AddEmployeeRequest request,
+            @ModelAttribute AddEmployeeRequest request,
             Authentication authentication) {
 
         Map<String, String> hrData = fetchHrData(authentication);
@@ -43,7 +43,7 @@ public class EmployeeController {
 
     // ── GET ALL ─────────────────────────
     @GetMapping("/all")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<List<EmployeeResponse>> getAll(Authentication authentication) {
 
         Map<String, String> hrData = fetchHrData(authentication);
@@ -58,7 +58,7 @@ public class EmployeeController {
 
     // ── GET BY ID ─────────────────────────
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<EmployeeResponse> getById(
             @PathVariable Long id,
             Authentication authentication) {
@@ -75,7 +75,7 @@ public class EmployeeController {
 
     // ── UPDATE ─────────────────────────
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<EmployeeResponse> update(
             @PathVariable Long id,
             @RequestBody AddEmployeeRequest request,
@@ -94,7 +94,7 @@ public class EmployeeController {
 
     // ── DELETE ─────────────────────────
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<String> delete(
             @PathVariable Long id,
             Authentication authentication) {
@@ -129,5 +129,60 @@ public class EmployeeController {
         }
 
         return response.getData();
+    }
+    @PostMapping(value = "/work-experience",consumes = {"multipart/form-data"})
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<WorkExperienceResponse> createWorkExperience(@ModelAttribute WorkExperienceRequest workExperienceRequest){
+        return ResponseEntity.ok(employeeService.createWorkExperience(workExperienceRequest));
+    }
+
+    @PutMapping(value="/work-experience/{id}", consumes = {"multipart/form-data"})
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<WorkExperienceResponse> updateWorkExperience(@PathVariable Long id,@ModelAttribute WorkExperienceRequest workExperienceRequest){
+        return ResponseEntity.ok(employeeService.updateWorkExperience(id,workExperienceRequest));
+    }
+    @GetMapping("/work-experience/all/{employeeId}")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<List<WorkExperienceResponse>> getAllWorkExperiences(@PathVariable Long employeeId ){
+        return ResponseEntity.ok(employeeService.getAllWorkExperiences(employeeId));
+    }
+    @GetMapping("/work-experience/{id}")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<WorkExperienceResponse> getWorkExperienceById(@PathVariable Long id){
+        return ResponseEntity.ok(employeeService.getWorkExperienceById(id));
+    }
+    @DeleteMapping("/work-experience/{id}")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public void deleteWorkExperience(@PathVariable Long id){
+        employeeService.deleteWorkExperience(id);
+    }
+    @PostMapping(value = "/employeeCard" , consumes = {"multipart/form-data"})
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<EmployeeCardResponse> addEmployeeCard(@ModelAttribute EmployeeCardRequest employeeCardRequest){
+        return ResponseEntity.ok(employeeService.addEmployeeCard(employeeCardRequest));
+    }
+    @DeleteMapping("/employeeCard/photo/{id}")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public void deleteEmployeeCardPhoto(Long employeeId){
+        employeeService.deleteEmployeeCardPhoto(employeeId);
+    }
+    @DeleteMapping("/employeeCard/signature/{id}")
+    public void  deleteEmployeeCardSignature(Long employeeId){
+        employeeService.deleteEmployeeCardSignature(employeeId);
+    }
+    @PostMapping(value = "/employeeEducation", consumes = {"multipart/form-data"})
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<EmployeeEducationResponse> createEmployeeEducation(@ModelAttribute EmployeeEducationRequest employeeEducationRequest){
+        return ResponseEntity.ok(employeeService.createEmployeeEducation(employeeEducationRequest));
+    }
+    @GetMapping("/employeeEducation/{employeeId}")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<EmployeeEducationResponse> getEmployeeEducation(@PathVariable Long employeeId){
+        return ResponseEntity.ok(employeeService.getEmployeeEducation(employeeId));
+    }
+    @PutMapping(value = "/employeeEducation/{employeeId}", consumes = {"multipart/form-data"})
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<EmployeeEducationResponse> updateEmployeeEducation(@PathVariable Long employeeId, @ModelAttribute EmployeeEducationRequest employeeEducationRequest){
+        return ResponseEntity.ok(employeeService.updateEmployeeEducation(employeeId,employeeEducationRequest));
     }
 }

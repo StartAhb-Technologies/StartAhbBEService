@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.Map;
 
-@FeignClient(name = "auth-service", url = "http://localhost:8080")
+@FeignClient(name = "auth-service", url = "http://localhost:8081")
 public interface AuthServiceClient {
 
 
