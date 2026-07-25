@@ -24,10 +24,10 @@ public class EmployeeController {
     private final ClientHrService clientHrService;
 
     // ── CREATE EMPLOYEE ─────────────────────────
-    @PostMapping("/add")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PostMapping(value = "/add", consumes = {"multipart/form-data"})
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<EmployeeResponse> addEmployee(
-            @RequestBody AddEmployeeRequest request,
+            @ModelAttribute AddEmployeeRequest request,
             Authentication authentication) {
 
         Map<String, String> hrData = fetchHrData(authentication);
@@ -43,7 +43,7 @@ public class EmployeeController {
 
     // ── GET ALL ─────────────────────────
     @GetMapping("/all")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<List<EmployeeResponse>> getAll(Authentication authentication) {
 
         Map<String, String> hrData = fetchHrData(authentication);
@@ -58,7 +58,7 @@ public class EmployeeController {
 
     // ── GET BY ID ─────────────────────────
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<EmployeeResponse> getById(
             @PathVariable Long id,
             Authentication authentication) {
@@ -75,7 +75,7 @@ public class EmployeeController {
 
     // ── UPDATE ─────────────────────────
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<EmployeeResponse> update(
             @PathVariable Long id,
             @RequestBody AddEmployeeRequest request,
@@ -94,7 +94,7 @@ public class EmployeeController {
 
     // ── DELETE ─────────────────────────
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_ORG')")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<String> delete(
             @PathVariable Long id,
             Authentication authentication) {
@@ -106,7 +106,6 @@ public class EmployeeController {
                 hrData.get("clientCode"),
                 hrData.get("companyName")
         );
-
         return ResponseEntity.ok("Employee deleted successfully");
     }
 
@@ -127,7 +126,6 @@ public class EmployeeController {
         if (!response.isSuccess() || response.getData() == null) {
             throw new RuntimeException("HR not found: " + email);
         }
-
         return response.getData();
     }
 }
