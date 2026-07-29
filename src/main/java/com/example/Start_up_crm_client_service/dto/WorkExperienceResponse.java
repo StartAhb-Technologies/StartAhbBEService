@@ -1,5 +1,6 @@
 package com.example.Start_up_crm_client_service.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -7,6 +8,7 @@ import java.time.LocalDate;
 public class WorkExperienceResponse {
     private long id;
     private long employeeId;
+    @JsonProperty("isFresher")
     private boolean isFresher;
     private String previousCompany;
     private String previousDesignation;

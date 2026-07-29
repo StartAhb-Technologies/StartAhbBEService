@@ -7,7 +7,7 @@ import lombok.Data;
 public class EmployeeEducationRequest {
     private long employeeId;
     private String degree;
-    private String fieldOfStudy;
+    private String field;
     private long year;
     private StatusEducation status;
 }

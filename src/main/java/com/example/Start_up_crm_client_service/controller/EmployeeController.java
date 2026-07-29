@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -17,7 +18,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/employees")
 @RequiredArgsConstructor
-@CrossOrigin("*")
+//@CrossOrigin("*")
 public class EmployeeController {
 
     private final EmployeeService employeeService;
@@ -130,49 +131,76 @@ public class EmployeeController {
 
         return response.getData();
     }
-    @PostMapping(value = "/work-experience",consumes = {"multipart/form-data"})
+
+    @PostMapping("/work-experience")
     @PreAuthorize("hasAuthority('ROLE_USER')")
-    public ResponseEntity<WorkExperienceResponse> createWorkExperience(@ModelAttribute WorkExperienceRequest workExperienceRequest){
+    public ResponseEntity<WorkExperienceResponse> createWorkExperience(@RequestBody WorkExperienceRequest workExperienceRequest){
         return ResponseEntity.ok(employeeService.createWorkExperience(workExperienceRequest));
     }
 
-    @PutMapping(value="/work-experience/{id}", consumes = {"multipart/form-data"})
+    @PutMapping("/work-experience/{id}")
     @PreAuthorize("hasAuthority('ROLE_USER')")
-    public ResponseEntity<WorkExperienceResponse> updateWorkExperience(@PathVariable Long id,@ModelAttribute WorkExperienceRequest workExperienceRequest){
+    public ResponseEntity<WorkExperienceResponse> updateWorkExperience(@PathVariable Long id,@RequestBody WorkExperienceRequest workExperienceRequest){
         return ResponseEntity.ok(employeeService.updateWorkExperience(id,workExperienceRequest));
     }
+
     @GetMapping("/work-experience/all/{employeeId}")
     @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<List<WorkExperienceResponse>> getAllWorkExperiences(@PathVariable Long employeeId ){
         return ResponseEntity.ok(employeeService.getAllWorkExperiences(employeeId));
     }
+
     @GetMapping("/work-experience/{id}")
     @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<WorkExperienceResponse> getWorkExperienceById(@PathVariable Long id){
         return ResponseEntity.ok(employeeService.getWorkExperienceById(id));
     }
+
     @DeleteMapping("/work-experience/{id}")
     @PreAuthorize("hasAuthority('ROLE_USER')")
     public void deleteWorkExperience(@PathVariable Long id){
         employeeService.deleteWorkExperience(id);
     }
-    @PostMapping(value = "/employeeCard" , consumes = {"multipart/form-data"})
-    @PreAuthorize("hasAuthority('ROLE_USER')")
-    public ResponseEntity<EmployeeCardResponse> addEmployeeCard(@ModelAttribute EmployeeCardRequest employeeCardRequest){
+
+    @PostMapping(value = "/employeeCard/photo", consumes = "multipart/form-data")
+    public ResponseEntity<EmployeeCardResponse> uploadPhoto(
+            @ModelAttribute EmployeeCardRequest employeeCardRequest) {
         return ResponseEntity.ok(employeeService.addEmployeeCard(employeeCardRequest));
     }
-    @DeleteMapping("/employeeCard/photo/{id}")
+
+    /**
+     * Upload signature only
+     * POST /api/employees/employeeCard/signature
+     */
+    @PostMapping(value = "/employeeCard/signature", consumes = "multipart/form-data")
+    public ResponseEntity<EmployeeCardResponse> uploadSignature(
+            @ModelAttribute EmployeeCardRequest employeeCardRequest) {
+
+
+        return ResponseEntity.ok(employeeService.addEmployeeCard(employeeCardRequest));
+    }
+
+    /**
+     * Get employee card
+     * GET /api/employees/employeeCard/{employeeId}
+     */
+    @GetMapping("/employeeCard/{employeeId}")
+    public ResponseEntity<EmployeeCardResponse> getEmployeeCard(
+            @PathVariable Long employeeId) {
+        return ResponseEntity.ok(employeeService.getEmployeeCard(employeeId));
+    }
+    @DeleteMapping("/employeeCard/photo/{employeeId}")
     @PreAuthorize("hasAuthority('ROLE_USER')")
-    public void deleteEmployeeCardPhoto(Long employeeId){
+    public void deleteEmployeeCardPhoto(@PathVariable Long employeeId){
         employeeService.deleteEmployeeCardPhoto(employeeId);
     }
-    @DeleteMapping("/employeeCard/signature/{id}")
-    public void  deleteEmployeeCardSignature(Long employeeId){
+    @DeleteMapping("/employeeCard/signature/{employeeId}")
+    public void  deleteEmployeeCardSignature(@PathVariable Long employeeId){
         employeeService.deleteEmployeeCardSignature(employeeId);
     }
-    @PostMapping(value = "/employeeEducation", consumes = {"multipart/form-data"})
+    @PostMapping("/employeeEducation")
     @PreAuthorize("hasAuthority('ROLE_USER')")
-    public ResponseEntity<EmployeeEducationResponse> createEmployeeEducation(@ModelAttribute EmployeeEducationRequest employeeEducationRequest){
+    public ResponseEntity<EmployeeEducationResponse> createEmployeeEducation(@RequestBody EmployeeEducationRequest employeeEducationRequest){
         return ResponseEntity.ok(employeeService.createEmployeeEducation(employeeEducationRequest));
     }
     @GetMapping("/employeeEducation/{employeeId}")
@@ -180,9 +208,9 @@ public class EmployeeController {
     public ResponseEntity<EmployeeEducationResponse> getEmployeeEducation(@PathVariable Long employeeId){
         return ResponseEntity.ok(employeeService.getEmployeeEducation(employeeId));
     }
-    @PutMapping(value = "/employeeEducation/{employeeId}", consumes = {"multipart/form-data"})
+    @PutMapping("/employeeEducation/{employeeId}")
     @PreAuthorize("hasAuthority('ROLE_USER')")
-    public ResponseEntity<EmployeeEducationResponse> updateEmployeeEducation(@PathVariable Long employeeId, @ModelAttribute EmployeeEducationRequest employeeEducationRequest){
+    public ResponseEntity<EmployeeEducationResponse> updateEmployeeEducation(@PathVariable Long employeeId, @RequestBody EmployeeEducationRequest employeeEducationRequest){
         return ResponseEntity.ok(employeeService.updateEmployeeEducation(employeeId,employeeEducationRequest));
     }
 }

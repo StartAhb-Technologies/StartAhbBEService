@@ -29,6 +29,8 @@ public interface EmployeeService {
 
     EmployeeCardResponse addEmployeeCard(EmployeeCardRequest employeeCardRequest);
 
+    EmployeeCardResponse getEmployeeCard(Long employeeId);
+
     void deleteEmployeeCardPhoto(Long employeeId);
 
     void deleteEmployeeCardSignature(Long employeeId);

@@ -10,13 +10,17 @@ import com.example.Start_up_crm_client_service.repository.EmployeeCardRepository
 import com.example.Start_up_crm_client_service.repository.EmployeeEducationRepository;
 import com.example.Start_up_crm_client_service.repository.EmployeeRepository;
 import com.example.Start_up_crm_client_service.repository.WorkExperienceRepository;
+import com.example.Start_up_crm_client_service.security.JwtPrincipal;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.security.Principal;
 import java.util.List;
 
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,7 +30,6 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeCardRepository employeeCardRepository;
     private final EmployeeRepository employeeRepository;
     private final WorkExperienceRepository workExperienceRepository;
-
     // ───────────────────────── CREATE ─────────────────────────
     @Override
     public EmployeeResponse addEmployee(
@@ -176,14 +179,24 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .bloodGroup(e.getBloodGroup())
                 .build();
     }
+
+
+        private Long getCurrentUserId(){
+            JwtPrincipal principal = (JwtPrincipal) SecurityContextHolder
+                    .getContext()
+                    .getAuthentication()
+                    .getPrincipal();
+            return principal.getId();
+        }
         @Transactional
         public WorkExperienceResponse createWorkExperience(WorkExperienceRequest workExperienceRequest) {
             if (workExperienceRequest.isFresher()) {
                 throw new RuntimeException("Fresher cannot have work experience");
             }
+            Long userId = getCurrentUserId();
 
             WorkExperience workExperience = new WorkExperience();
-            workExperience.setEmployeeId(workExperienceRequest.getEmployeeId());
+            workExperience.setEmployeeId(userId);
             workExperience.setPreviousCompany(workExperienceRequest.getPreviousCompany());
             workExperience.setPreviousDesignation(workExperienceRequest.getPreviousDesignation());
             workExperience.setFromDate(workExperienceRequest.getFromDate());
@@ -222,8 +235,8 @@ public class EmployeeServiceImpl implements EmployeeService {
                 return convertToResponse(updated);
         }
 
-        public List<WorkExperienceResponse> getAllWorkExperiences(Long employeeId) {
-            return workExperienceRepository.findByEmployeeId(employeeId)
+        public List<WorkExperienceResponse> getAllWorkExperiences(Long userId) {
+            return workExperienceRepository.findByEmployeeId(userId)
                     .stream()
                     .map(this::convertToResponse)
                     .collect(Collectors.toList());
@@ -255,23 +268,43 @@ public class EmployeeServiceImpl implements EmployeeService {
             response.setFresher(workExperience.isFresher());
             return response;
         }
-        public EmployeeCardResponse addEmployeeCard(EmployeeCardRequest employeeCardRequest){
-            EmployeeCard employeeCard = new EmployeeCard();
+    @Override
+    public EmployeeCardResponse addEmployeeCard(EmployeeCardRequest employeeCardRequest) {
+        // Check if employee card already exists
+        Optional<EmployeeCard> existingCard = employeeCardRepository
+                .findByEmployeeId(employeeCardRequest.getEmployeeId());
+
+        EmployeeCard employeeCard;
+        if (existingCard.isPresent()) {
+            employeeCard = existingCard.get();
+        } else {
+            employeeCard = new EmployeeCard();
             employeeCard.setEmployeeId(employeeCardRequest.getEmployeeId());
-            try{
-                if (employeeCardRequest.getPhotoDocument()!=null){
-                    employeeCard.setPhotoDocument(employeeCardRequest.getPhotoDocument().getBytes());
-                }
-                if (employeeCardRequest.getSignatureDocument()!=null){
-                    employeeCard.setSignatureDocument(employeeCardRequest.getSignatureDocument().getBytes());
-                }
-            }
-            catch(Exception e){
-                throw new RuntimeException("File Processing Error");
-            }
-            EmployeeCard saved = employeeCardRepository.save(employeeCard);
-            return convertToEmployeeResponse(saved);
         }
+
+        try {
+            if (employeeCardRequest.getPhotoDocument() != null
+                    && !employeeCardRequest.getPhotoDocument().isEmpty()) {
+                employeeCard.setPhotoDocument(employeeCardRequest.getPhotoDocument().getBytes());
+            }
+            if (employeeCardRequest.getSignatureDocument() != null
+                    && !employeeCardRequest.getSignatureDocument().isEmpty()) {
+                employeeCard.setSignatureDocument(employeeCardRequest.getSignatureDocument().getBytes());
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("File Processing Error: " + e.getMessage());
+        }
+
+        EmployeeCard saved = employeeCardRepository.save(employeeCard);
+        return convertToEmployeeResponse(saved);
+    }
+    @Override
+    public EmployeeCardResponse getEmployeeCard(Long employeeId) {
+        EmployeeCard employeeCard = employeeCardRepository
+                .findByEmployeeId(employeeId)
+                .orElseThrow(() -> new RuntimeException("Employee card not found for employee ID: " + employeeId));
+        return convertToEmployeeResponse(employeeCard);
+    }
         public void deleteEmployeeCardPhoto(Long employeeId){
             EmployeeCard response = employeeCardRepository.findByEmployeeId(employeeId).orElseThrow(()->new RuntimeException("Employee card not found"));
             response.setPhotoDocument(null);
@@ -286,9 +319,9 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
         private EmployeeCardResponse convertToEmployeeResponse(EmployeeCard employeeCard){
             EmployeeCardResponse employeeCardResponse = new EmployeeCardResponse();
+            employeeCardResponse.setEmployeeId(employeeCard.getEmployeeId());
             employeeCardResponse.setPhoto(employeeCard.getPhotoDocument()!=null);
             employeeCardResponse.setSignature(employeeCard.getSignatureDocument()!=null);
-            employeeCardResponse.setEmployeeId(employeeCard.getEmployeeId());
             employeeCardResponse.setSuccess("success");
             return employeeCardResponse;
         }
@@ -296,7 +329,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             EmployeeEducation employeeEducation = new EmployeeEducation();
             employeeEducation.setEmployeeId(employeeEducationRequest.getEmployeeId());
             employeeEducation.setDegree(employeeEducationRequest.getDegree());
-            employeeEducation.setFieldOfStudy(employeeEducationRequest.getFieldOfStudy());
+            employeeEducation.setField(employeeEducationRequest.getField());
             employeeEducation.setYear(employeeEducationRequest.getYear());
             employeeEducation.setStatus(employeeEducationRequest.getStatus());
             EmployeeEducation saved = employeeEducationRepository.save(employeeEducation);
@@ -310,8 +343,8 @@ public class EmployeeServiceImpl implements EmployeeService {
             if (employeeEducation.getDegree()!=null){
                 employeeEducation.setDegree(employeeEducationRequest.getDegree());
             }
-            if (employeeEducation.getFieldOfStudy()!=null){
-                employeeEducation.setFieldOfStudy(employeeEducationRequest.getFieldOfStudy());
+            if (employeeEducation.getField()!=null){
+                employeeEducation.setField(employeeEducationRequest.getField());
             }
             if (employeeEducation.getYear() >0){
                 employeeEducation.setYear(employeeEducationRequest.getYear());
@@ -327,7 +360,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             employeeEducationResponse.setId(employeeEducation.getId());
             employeeEducationResponse.setEmployeeId(employeeEducation.getEmployeeId());
             employeeEducationResponse.setDegree(employeeEducation.getDegree());
-            employeeEducationResponse.setFieldOfStudy(employeeEducation.getFieldOfStudy());
+            employeeEducationResponse.setField(employeeEducation.getField());
             employeeEducationResponse.setYear(employeeEducation.getYear());
             employeeEducationResponse.setStatus(employeeEducation.getStatus());
             return employeeEducationResponse;

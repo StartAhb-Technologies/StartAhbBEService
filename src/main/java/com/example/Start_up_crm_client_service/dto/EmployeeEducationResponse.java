@@ -13,7 +13,7 @@ public class EmployeeEducationResponse {
     private long id;
     private long employeeId;
     private String degree;
-    private String fieldOfStudy;
+    private String field;
     private long year;
     private StatusEducation status;
 }

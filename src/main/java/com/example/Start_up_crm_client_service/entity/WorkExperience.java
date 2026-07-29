@@ -1,5 +1,6 @@
 package com.example.Start_up_crm_client_service.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.ValueGenerationType;
@@ -17,6 +18,7 @@ public class WorkExperience {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
     private long employeeId;
+    @Column(name="is_fresher")
     private boolean isFresher;
     private String previousCompany;
     private String previousDesignation;

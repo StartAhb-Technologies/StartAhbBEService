@@ -18,7 +18,7 @@ public class EmployeeEducation {
     private long id;
     private long employeeId;
     private String degree;
-    private String fieldOfStudy;
+    private String field;
     private long year;
     @Enumerated(EnumType.STRING)
     private StatusEducation status;
