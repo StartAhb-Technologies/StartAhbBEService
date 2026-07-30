@@ -108,7 +108,6 @@ public class EmployeeController {
                 hrData.get("clientCode"),
                 hrData.get("companyName")
         );
-
         return ResponseEntity.ok("Employee deleted successfully");
     }
 
@@ -129,7 +128,6 @@ public class EmployeeController {
         if (!response.isSuccess() || response.getData() == null) {
             throw new RuntimeException("HR not found: " + email);
         }
-
         return response.getData();
     }
 
