@@ -6,6 +6,7 @@ import com.example.Start_up_crm_client_service.security.JwtPrincipal;
 import com.example.Start_up_crm_client_service.service.ClientHrService;
 import com.example.Start_up_crm_client_service.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -184,10 +185,59 @@ public class EmployeeController {
      * Get employee card
      * GET /api/employees/employeeCard/{employeeId}
      */
+    // ============================================
+// GET PHOTO
+// ============================================
+
+    @GetMapping(value = "/employeeCard/photo/{employeeId}", produces = MediaType.IMAGE_JPEG_VALUE)
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<?> getPhoto(@PathVariable Long employeeId) {
+        try {
+            byte[] imageBytes = employeeService.getPhoto(employeeId);
+            if (imageBytes == null) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(imageBytes);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+// ============================================
+// GET SIGNATURE
+// ============================================
+
+    @GetMapping(value = "/employeeCard/signature/{employeeId}", produces = MediaType.IMAGE_JPEG_VALUE)
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<?> getSignature(@PathVariable Long employeeId) {
+        try {
+            byte[] imageBytes = employeeService.getSignature(employeeId);
+            if (imageBytes == null) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(imageBytes);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+// ============================================
+// GET EMPLOYEE CARD INFO
+// ============================================
+
     @GetMapping("/employeeCard/{employeeId}")
-    public ResponseEntity<EmployeeCardResponse> getEmployeeCard(
-            @PathVariable Long employeeId) {
-        return ResponseEntity.ok(employeeService.getEmployeeCard(employeeId));
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    public ResponseEntity<EmployeeCardResponse> getEmployeeCard(@PathVariable Long employeeId) {
+        boolean hasPhoto = employeeService.hasPhoto(employeeId);
+        boolean hasSignature = employeeService.hasSignature(employeeId);
+
+        EmployeeCardResponse response = new EmployeeCardResponse();
+        response.setEmployeeId(employeeId);
+        response.setPhoto(hasPhoto);
+        response.setSignature(hasSignature);
+        response.setSuccess("Employee card info retrieved");
+
+        return ResponseEntity.ok(response);
     }
     @DeleteMapping("/employeeCard/photo/{employeeId}")
     @PreAuthorize("hasAuthority('ROLE_USER')")

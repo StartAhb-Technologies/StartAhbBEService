@@ -35,6 +35,14 @@ public interface EmployeeService {
 
     void deleteEmployeeCardSignature(Long employeeId);
 
+    byte[] getPhoto(Long employeeId);
+
+    byte[] getSignature(Long employeeId);
+
+    boolean hasPhoto(Long employeeId);
+
+    boolean hasSignature(Long employeeId);
+
     EmployeeEducationResponse createEmployeeEducation(EmployeeEducationRequest employeeEducationRequest);
 
     EmployeeEducationResponse getEmployeeEducation(Long employeeId);

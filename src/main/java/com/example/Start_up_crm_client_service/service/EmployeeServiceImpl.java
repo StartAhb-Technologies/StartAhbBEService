@@ -11,12 +11,17 @@ import com.example.Start_up_crm_client_service.repository.EmployeeEducationRepos
 import com.example.Start_up_crm_client_service.repository.EmployeeRepository;
 import com.example.Start_up_crm_client_service.repository.WorkExperienceRepository;
 import com.example.Start_up_crm_client_service.security.JwtPrincipal;
+import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.Principal;
 import java.util.List;
 
@@ -305,6 +310,69 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .orElseThrow(() -> new RuntimeException("Employee card not found for employee ID: " + employeeId));
         return convertToEmployeeResponse(employeeCard);
     }
+    // In EmployeeServiceImpl.java - REPLACE these methods:
+
+    @Override
+    public byte[] getPhoto(Long employeeId) {
+        try {
+            EmployeeCard employeeCard = employeeCardRepository
+                    .findByEmployeeId(employeeId)
+                    .orElse(null);
+
+            if (employeeCard != null && employeeCard.getPhotoDocument() != null) {
+                return employeeCard.getPhotoDocument();
+            }
+            return null;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    @Override
+    public byte[] getSignature(Long employeeId) {
+        try {
+            EmployeeCard employeeCard = employeeCardRepository
+                    .findByEmployeeId(employeeId)
+                    .orElse(null);
+
+            if (employeeCard != null && employeeCard.getSignatureDocument() != null) {
+                return employeeCard.getSignatureDocument();
+            }
+            return null;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+// In EmployeeServiceImpl.java - REPLACE these methods:
+
+    @Override
+    public boolean hasPhoto(Long employeeId) {
+        try {
+            EmployeeCard employeeCard = employeeCardRepository
+                    .findByEmployeeId(employeeId)
+                    .orElse(null);
+
+            return employeeCard != null && employeeCard.getPhotoDocument() != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean hasSignature(Long employeeId) {
+        try {
+            EmployeeCard employeeCard = employeeCardRepository
+                    .findByEmployeeId(employeeId)
+                    .orElse(null);
+
+            return employeeCard != null && employeeCard.getSignatureDocument() != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
         public void deleteEmployeeCardPhoto(Long employeeId){
             EmployeeCard response = employeeCardRepository.findByEmployeeId(employeeId).orElseThrow(()->new RuntimeException("Employee card not found"));
             response.setPhotoDocument(null);
