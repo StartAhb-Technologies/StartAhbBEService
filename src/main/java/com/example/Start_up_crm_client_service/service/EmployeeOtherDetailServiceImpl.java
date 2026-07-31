@@ -1,11 +1,12 @@
 package com.example.Start_up_crm_client_service.service;
 
+import com.example.Start_up_crm_client_service.dto.EmployeeAssetsResponse;
 import com.example.Start_up_crm_client_service.dto.EmployeeOtherDetailsRequest;
 import com.example.Start_up_crm_client_service.dto.EmployeeOtherDetailsResponse;
-import com.example.Start_up_crm_client_service.dto.EmployeeResponse;
 import com.example.Start_up_crm_client_service.dto.UserDto;
 
 import com.example.Start_up_crm_client_service.entity.EmployeeOtherDetails;
+import com.example.Start_up_crm_client_service.exception.AssetNotFoundException;
 import com.example.Start_up_crm_client_service.feign.AuthServiceClient;
 import com.example.Start_up_crm_client_service.repository.EmployeeOtherDetailsRepository;
 
@@ -14,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -70,7 +73,7 @@ public class EmployeeOtherDetailServiceImpl implements EmployeeOtherDetailServic
     }
 
     @Override
-    public EmployeeOtherDetailsResponse getByEmployeeId(Long employeeId) {
+    public List<EmployeeOtherDetailsResponse> getByEmployeeId(Long employeeId) {
 
         String email = getCurrentUsername();
 
@@ -78,12 +81,18 @@ public class EmployeeOtherDetailServiceImpl implements EmployeeOtherDetailServic
 
         String clientCode = employee.getClientCode();
 
-        EmployeeOtherDetails details = employeeOtherDetailsRepository
-                .findByClientCode(clientCode)
-                .orElseThrow(() ->
-                        new RuntimeException("Employee Other Details not found"));
+        List<EmployeeOtherDetails> details = employeeOtherDetailsRepository
+                .findAllByClientCode(clientCode);
+        if (details.isEmpty()) {
+            throw new RuntimeException("Employee Other Details not found");
+        }
 
-        return mapToResponse(details);
+        return details.stream()
+                .map(this::mapToResponse)
+                .toList();
+
+
+
     }
 
     @Override
@@ -95,11 +104,10 @@ public class EmployeeOtherDetailServiceImpl implements EmployeeOtherDetailServic
 
         String clientCode = employee.getClientCode();
 
-        EmployeeOtherDetails details = employeeOtherDetailsRepository
-                .findByClientCode(clientCode)
-                .orElseThrow(() ->
-                        new RuntimeException("Employee Other Details not found"));
+        EmployeeOtherDetails details = new EmployeeOtherDetails();
 
+
+        details.setEmployeeId(request.getEmployeeId());
         details.setCustomerId(request.getCustomerId());
         details.setAssetId(request.getAssetId());
         details.setClientCode(clientCode);
@@ -110,7 +118,7 @@ public class EmployeeOtherDetailServiceImpl implements EmployeeOtherDetailServic
     }
 
     @Override
-    public EmployeeOtherDetailsResponse getMyDetails() {
+    public EmployeeAssetsResponse getMyDetails() {
 
         // Get logged-in user's email from JWT
         String email = getCurrentUsername();
@@ -119,13 +127,21 @@ public class EmployeeOtherDetailServiceImpl implements EmployeeOtherDetailServic
         UserDto user = authServiceClient.getUserByEmail(email);
 
         String clientCode = user.getClientCode();
-
         // Find Employee Other Details using clientCode
-        EmployeeOtherDetails details = employeeOtherDetailsRepository
-                .findByClientCode(clientCode)
-                .orElseThrow(() ->
-                        new RuntimeException("Employee Other Details not found"));
+        List<EmployeeOtherDetails> details = employeeOtherDetailsRepository
+                .findAllByClientCode(clientCode);
+        EmployeeAssetsResponse response = new EmployeeAssetsResponse();
+        response.setCustomerId(clientCode);
 
-        return mapToResponse(details);
+        response.setAssets(
+                details.stream()
+                        .map(this::mapToResponse)
+                        .toList());
+
+
+
+        return response;
+
+
     }
 }
