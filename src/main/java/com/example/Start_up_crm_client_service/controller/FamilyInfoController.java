@@ -13,8 +13,7 @@ import com.example.Start_up_crm_client_service.security.JwtPrincipal;
 import org.springframework.security.core.Authentication;
 
 @RestController
-@RequestMapping("api/v1/")
-@CrossOrigin(origins = "http://localhost:4200")
+@RequestMapping("api/v1")
 @RequiredArgsConstructor
 public class FamilyInfoController {
 

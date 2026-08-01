@@ -16,5 +16,6 @@ public class TicketResponse {
     private String subject;
     private String priority;
     private String status;
+    private String attachmentUrl;
     private LocalDateTime createdAt;
 }

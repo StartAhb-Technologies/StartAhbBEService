@@ -8,13 +8,15 @@ import com.example.Start_up_crm_client_service.entity.TicketStatus;
 import com.example.Start_up_crm_client_service.repository.HelpdeskRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
-import java.io.File;
-import java.time.LocalDate;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -22,36 +24,42 @@ public class HelpdeskServiceImpl implements HelpdeskService {
 
     private final HelpdeskRepository repository;
 
-    private static int counter = 1000;
+    @Value("${file.upload-dir}")
+    private String uploadDir;
 
     @Override
     public TicketResponse createTicket(CreateTicketRequest request) {
 
-        String ticketId = "HD-" + LocalDate.now().getYear() + "-" + (++counter);
+        String ticketId = "HD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
         String filePath = null;
 
-        // ✅ FIXED FILE UPLOAD
         try {
+
             if (request.getFile() != null && !request.getFile().isEmpty()) {
 
-                String uploadDir = System.getProperty("user.dir") + "/uploads/";
+                Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
 
-                File dir = new File(uploadDir);
-                if (!dir.exists()) {
-                    dir.mkdirs();
+                if (!Files.exists(uploadPath)) {
+                    Files.createDirectories(uploadPath);
                 }
+                String fileName = System.currentTimeMillis() + "_"
+                        + request.getFile().getOriginalFilename();
 
-                String fileName = System.currentTimeMillis() + "_" +
-                        request.getFile().getOriginalFilename();
+                Path destination = uploadPath.resolve(fileName);
 
-                filePath = uploadDir + fileName;
+                Files.copy(
+                        request.getFile().getInputStream(),
+                        destination,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                );
 
-                request.getFile().transferTo(new File(filePath));
+                filePath = destination.toString();
             }
+
         } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("File upload failed: " + e.getMessage());
+            e.printStackTrace();   // <-- prints the real error
+            throw new RuntimeException(e.getMessage());
         }
 
         HelpdeskTicket ticket = HelpdeskTicket.builder()
@@ -60,7 +68,9 @@ public class HelpdeskServiceImpl implements HelpdeskService {
                 .subject(request.getSubject())
                 .description(request.getDescription())
                 .attachmentUrl(filePath)
-                .priority(TicketPriority.MEDIUM)
+                .priority(request.getPriority() == null
+                        ? TicketPriority.MEDIUM
+                        : request.getPriority())
                 .status(TicketStatus.OPEN)
                 .createdAt(LocalDateTime.now())
                 .build();
@@ -71,15 +81,17 @@ public class HelpdeskServiceImpl implements HelpdeskService {
     }
 
     @Override
-    public List<TicketResponse> getAllTickets() {
+    public List<TicketResponse> getMyTickets() {
+
         return repository.findAll()
                 .stream()
                 .map(this::mapToResponse)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     @Override
     public TicketResponse getTicketById(String ticketId) {
+
         HelpdeskTicket ticket = repository.findByTicketId(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket not found"));
 
@@ -113,12 +125,14 @@ public class HelpdeskServiceImpl implements HelpdeskService {
     }
 
     private TicketResponse mapToResponse(HelpdeskTicket ticket) {
+
         return TicketResponse.builder()
                 .ticketId(ticket.getTicketId())
                 .category(ticket.getCategory())
                 .subject(ticket.getSubject())
                 .priority(ticket.getPriority().name())
                 .status(ticket.getStatus().name())
+                .attachmentUrl(ticket.getAttachmentUrl())
                 .createdAt(ticket.getCreatedAt())
                 .build();
     }

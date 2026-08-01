@@ -2,6 +2,8 @@ spring:
   application:
     name: startup-crm-client-service
 
+#  jackson:
+#    date-format: dd-MM-yyyy
   servlet:
     multipart:
       max-file-size: 50MB
@@ -33,11 +35,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/startup_crm_client
     username: root
-<<<<<<<< HEAD:src/main/resources/application.yml
-    password: CHITTi14@siri
-========
     password: root
->>>>>>>> origin/Onboarding_module:target/classes/application.yml
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -63,11 +61,7 @@ spring:
             enable: true
 
 jwt:
-<<<<<<<< HEAD:src/main/resources/application.yml
-  secretKey: 1Vp8QA5jQp9CDoCYSU3k2gZOGMZMcs+an7N3H9xWZiM=
-========
   secretKey: d6JnsQzWHtweFjBpaEsoZ0b2B7rSwKWNYc3ntoED0F0=
->>>>>>>> origin/Onboarding_module:target/classes/application.yml
   expirationMs: 3600000
   refreshExpirationMs: 86400000
 
@@ -90,3 +84,6 @@ logging:
     org.hibernate.SQL: WARN
     org.hibernate.type.descriptor.sql.BasicBinder: ERROR
     org.springframework.security: WARN
+
+file:
+  upload-dir: uploads
