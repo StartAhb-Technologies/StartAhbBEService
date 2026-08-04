@@ -40,7 +40,7 @@ public class ClientServiceImpl implements ClientService {
         String code;
         do {
             int number = 100000 + new Random().nextInt(900000);
-            code = String.valueOf(number);
+           code = String.valueOf(number);
         } while (clientRepository.existsByClientCode(code));
         return code;
     }
