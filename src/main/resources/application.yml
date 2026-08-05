@@ -38,10 +38,10 @@ spring:
 #<<<<<<<< HEAD:src/main/resources/application.yml
 #    password: CHITTi14@siri
 #========
-    password: root
+#    password: root
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
-    password: admin
-    password: CHITTi14@siri
+#    password: admin
+    password: Rajiyadhav$21
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 
@@ -68,6 +68,15 @@ spring:
           starttls:
             enable: true
 
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
 jwt:
   secretKey: d6JnsQzWHtweFjBpaEsoZ0b2B7rSwKWNYc3ntoED0F0=
   expirationMs: 3600000
@@ -92,6 +101,10 @@ logging:
     org.hibernate.SQL: WARN
     org.hibernate.type.descriptor.sql.BasicBinder: ERROR
     org.springframework.security: WARN
+
+notification:
+  kafka:
+    topic: notification-topic-v2
 
 file:
   upload-dir: C:/uploads

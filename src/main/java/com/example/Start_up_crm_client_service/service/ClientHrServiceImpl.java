@@ -4,6 +4,8 @@ import com.example.Start_up_crm_client_service.dto.*;
 import com.example.Start_up_crm_client_service.feign.AuthServiceClient;
 import com.example.Start_up_crm_client_service.repository.ClientHrRepository;
 import com.example.Start_up_crm_client_service.repository.ClientRepository;
+import com.example.Start_up_crm_client_service.producer.NotificationProducer;
+import com.example.Start_up_crm_client_service.dto.NotificationEvent;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +21,8 @@ public class ClientHrServiceImpl implements ClientHrService {
     private final ClientRepository clientRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthServiceClient authServiceClient;
+    private final OtpService otpService;
+    private final NotificationProducer notificationProducer;
 
 
 //    private final JwtTokenUtil jwtTokenUtil;
@@ -86,6 +90,51 @@ public class ClientHrServiceImpl implements ClientHrService {
     @Override
     public ClientHrResponse<Map<String, String>> getHrByEmail(String email) {
         return authServiceClient.getHrByEmail(Map.of("email", email));
+    }
+
+    @Override
+    public OtpResponse sendOtp(SendOtpRequest request) {
+
+        // Check whether HR exists
+        ClientHrResponse<Map<String, String>> response =
+                authServiceClient.getHrByEmail(Map.of("email", request.getEmail()));
+
+        if (response == null || !response.isSuccess()) {
+            return new OtpResponse(false, "HR email not found");
+        }
+
+        // Generate OTP
+        String otp = otpService.generateOtp(request.getEmail());
+
+        // Build email event
+        NotificationEvent event = new NotificationEvent(
+                request.getEmail(),
+                "HR Portal OTP Verification",
+                "Dear User,\n\n" +
+                        "Your OTP is: " + otp +
+                        "\n\nThis OTP is valid for 5 minutes.\n\n" +
+                        "If you did not request this OTP, please ignore this email."
+        );
+
+        // Publish to Kafka
+        notificationProducer.send(event);
+
+        return new OtpResponse(true, "OTP sent successfully");
+    }
+
+    @Override
+    public OtpResponse verifyOtp(VerifyOtpRequest request) {
+
+        boolean valid = otpService.verifyOtp(
+                request.getEmail(),
+                request.getOtp()
+        );
+
+        if (!valid) {
+            return new OtpResponse(false, "Invalid or Expired OTP");
+        }
+
+        return new OtpResponse(true, "OTP verified successfully");
     }
 //    @Override
 //    public HrResponse login(ClientHrLoginRequest request) {
