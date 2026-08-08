@@ -19,6 +19,7 @@ public class UserProfileServiceImpl implements UserProfileService {
     private final UserCareerRepository careerRepo;
     private final UserAddressRepository addressRepo;
     private final UserEmergencyContactRepository emergencyRepo;
+    private final UserBankDetailsRepository bankDetailsRepo;
 
     // ================= AUTH HELPERS =================
 
@@ -233,6 +234,7 @@ public class UserProfileServiceImpl implements UserProfileService {
                 .career(getCareerByUserId(userId))
                 .address(getAddressByUserId(userId))
                 .emergency(getEmergencyByUserId(userId))
+                .bank(getBankByUserId(userId))
                 .build();
     }
 
@@ -391,6 +393,70 @@ public class UserProfileServiceImpl implements UserProfileService {
                 .relation(e.getRelation())
                 .phone(e.getPhone())
                 .alternatePhone(e.getAlternatePhone())
+                .build();
+    }
+
+    @Override
+    public UserBankResponse getMyBank() {
+        Long userId = getCurrentUserId();
+        return bankDetailsRepo.findByUserId(userId)
+                .map(this::mapBank)
+                .orElse(null);
+    }
+
+    @Override
+    public UserBankResponse getBankByUserId(Long userId) {
+        return bankDetailsRepo.findByUserId(userId)
+                .map(this::mapBank)
+                .orElse(null);
+    }
+
+    @Override
+    public UserBankResponse updateBank(UserBankRequest dto) {
+        Long userId = getCurrentUserId();
+        UserBankDetails entity = bankDetailsRepo.findByUserId(userId)
+                .orElse(new UserBankDetails());
+        entity.setUserId(userId);
+
+        if (dto.getSalaryBank() != null) {
+            entity.setSalaryPayMode(dto.getSalaryBank().getPayMode());
+            entity.setSalaryBankName(dto.getSalaryBank().getBankName());
+            entity.setSalaryBranchName(dto.getSalaryBank().getBranchName());
+            entity.setSalaryIfscCode(dto.getSalaryBank().getIfscCode());
+            entity.setSalaryAccountNumber(dto.getSalaryBank().getAccountNumber());
+        }
+
+        if (dto.getReimbursementBank() != null) {
+            entity.setReimbursementSameAsSalary(dto.getReimbursementBank().isSameAsSalary());
+            entity.setReimbursementPayMode(dto.getReimbursementBank().getPayMode());
+            entity.setReimbursementBankName(dto.getReimbursementBank().getBankName());
+            entity.setReimbursementBranchName(dto.getReimbursementBank().getBranchName());
+            entity.setReimbursementIfscCode(dto.getReimbursementBank().getIfscCode());
+            entity.setReimbursementAccountNumber(dto.getReimbursementBank().getAccountNumber());
+        }
+
+        return mapBank(bankDetailsRepo.save(entity));
+    }
+
+    private UserBankResponse mapBank(UserBankDetails e) {
+        if (e == null) return null;
+        return UserBankResponse.builder()
+                .userId(e.getUserId())
+                .salaryBank(UserBankResponse.BankDetail.builder()
+                        .payMode(e.getSalaryPayMode())
+                        .bankName(e.getSalaryBankName())
+                        .branchName(e.getSalaryBranchName())
+                        .ifscCode(e.getSalaryIfscCode())
+                        .accountNumber(e.getSalaryAccountNumber())
+                        .build())
+                .reimbursementBank(UserBankResponse.ReimbursementBankDetail.builder()
+                        .sameAsSalary(e.isReimbursementSameAsSalary())
+                        .payMode(e.getReimbursementPayMode())
+                        .bankName(e.getReimbursementBankName())
+                        .branchName(e.getReimbursementBranchName())
+                        .ifscCode(e.getReimbursementIfscCode())
+                        .accountNumber(e.getReimbursementAccountNumber())
+                        .build())
                 .build();
     }
 }
