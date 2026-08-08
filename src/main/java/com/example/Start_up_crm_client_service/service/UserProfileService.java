@@ -40,4 +40,9 @@ public interface UserProfileService {
     UserAddressResponse updateMyAddress(UserAddressRequest dto);
     UserEducationResponse updateMyEducation(Long id, UserEducationRequest dto);
     UserEmergencyResponse updateMyEmergency(Long id, UserEmergencyRequest dto);
+
+    // ================== BANK DETAILS ================
+    UserBankResponse getMyBank();
+    UserBankResponse getBankByUserId(Long userId);
+    UserBankResponse updateBank(UserBankRequest dto);
 }

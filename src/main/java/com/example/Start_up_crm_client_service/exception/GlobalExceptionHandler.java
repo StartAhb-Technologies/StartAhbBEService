@@ -76,6 +76,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception ex) {
         logger.error("Unexpected error: ", ex);
+        ex.printStackTrace();   // <-- Add this
         ApiResponse<Void> response = ApiResponse.error(
                 "An unexpected error occurred",
                 HttpStatus.INTERNAL_SERVER_ERROR.value());

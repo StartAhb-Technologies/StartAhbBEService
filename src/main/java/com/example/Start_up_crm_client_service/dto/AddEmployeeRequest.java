@@ -5,10 +5,11 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.constraints.*;
-import java.math.BigDecimal;
+
 import java.time.LocalDate;
 
 @Data
+
 public class AddEmployeeRequest {
 
     // ── Basic Info ─────────────────────────
@@ -18,6 +19,9 @@ public class AddEmployeeRequest {
 
     @NotBlank
     private String lastName;
+
+    @NotBlank
+    private String fullName;
 
     @Email
     @NotBlank
@@ -39,6 +43,9 @@ public class AddEmployeeRequest {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateOfBirth;
 
+    @NotBlank
+    private String employeeCode;
+
     private String bloodGroup;
 
     // ── Work Info ─────────────────────────
@@ -54,7 +61,7 @@ public class AddEmployeeRequest {
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate joiningDate;
-
+    // fetching
     private String status;
 
     // ── Statutory ─────────────────────────
@@ -72,7 +79,6 @@ public class AddEmployeeRequest {
     private String accountNumber;
 
     private String ifscCode;
-
     // ── Documents ─────────────────────────
 
     private MultipartFile aadhaarDocument;
