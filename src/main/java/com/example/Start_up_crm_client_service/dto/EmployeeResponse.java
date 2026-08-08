@@ -25,11 +25,12 @@ public class EmployeeResponse {
 
     // ── Employment Info ───────────────────
     private LocalDate joiningDate;
-    private Boolean active;
-
+//    private Boolean active;
+    private String bloodGroup;
     // ── Optional Info ─────────────────────
-    private String address;
+//    private String address;
 
     // ── Multi-tenant Info ─────────────────
-    private String clientCode;
+//    private String clientCode;
+//    private boolean isFresher;
 }

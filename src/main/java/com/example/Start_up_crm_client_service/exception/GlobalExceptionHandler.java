@@ -81,4 +81,19 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR.value());
         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+
+    @ExceptionHandler(AssetNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> assetNotFoundException(AssetNotFoundException exception) {
+
+        ApiResponse<Void> response = ApiResponse.error(
+                exception.getMessage(),
+                HttpStatus.NOT_FOUND.value()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+
+
 }

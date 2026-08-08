@@ -37,7 +37,8 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         String path = request.getRequestURI(); // ✅ IMPORTANT FIX
 
         // ✅ PUBLIC ENDPOINTS (BYPASS JWT)
-        if (path.startsWith("/auth/")
+        if (path.startsWith("/uploads/")
+                || path.startsWith("/auth/")
                 || path.contains("/api/client/login")
                 || path.contains("/api/client/register")
                 || path.contains("/api/hr/signup")
