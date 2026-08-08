@@ -35,16 +35,8 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/startup_crm_client
     username: root
-#<<<<<<<< HEAD:src/main/resources/application.yml
-#    password: CHITTi14@siri
-#========
-    password: root8
-#>>>>>>>> origin/Onboarding_module:target/classes/application.yml
-#    password: admin
-#    password: CHITTi14@siri
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
-
-
 
   jpa:
     hibernate:
@@ -69,7 +61,7 @@ spring:
             enable: true
 
 jwt:
-  secretKey: /PZwi3DB0RGyRgMFVWRznGQzvKy1wniHGbvwPiak6KE=
+  secretKey: d6JnsQzWHtweFjBpaEsoZ0b2B7rSwKWNYc3ntoED0F0=
   expirationMs: 3600000
   refreshExpirationMs: 86400000
 
@@ -94,4 +86,4 @@ logging:
     org.springframework.security: WARN
 
 file:
-  upload-dir: C:/uploads
+  upload-dir: uploads
