@@ -55,7 +55,10 @@ public class WebSecurityConfig {
                                 "/api/client/login",
                                 "/api/client/signup",
                                 "/api/hr/login",
-                                "/api/hr/signup"
+                                "/api/hr/signup",
+
+                                "/api/hr/send-otp",
+                                "/api/hr/verify-otp"
                         ).permitAll()
 
                         // ================= 🔥 EMPLOYEE Profile  APIs =================
