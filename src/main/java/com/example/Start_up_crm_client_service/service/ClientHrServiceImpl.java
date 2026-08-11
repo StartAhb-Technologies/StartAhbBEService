@@ -95,12 +95,11 @@ public class ClientHrServiceImpl implements ClientHrService {
     @Override
     public OtpResponse sendOtp(SendOtpRequest request) {
 
-        // Check whether HR exists
-        ClientHrResponse<Map<String, String>> response =
-                authServiceClient.getHrByEmail(Map.of("email", request.getEmail()));
+        // Check whether the email exists in the users table
+        UserDto user = authServiceClient.getUserByEmail(request.getEmail());
 
-        if (response == null || !response.isSuccess()) {
-            return new OtpResponse(false, "HR email not found");
+        if (user == null || user.getEmail() == null || user.getEmail().isBlank()) {
+            return new OtpResponse(false, "Email not found");
         }
 
         // Generate OTP
