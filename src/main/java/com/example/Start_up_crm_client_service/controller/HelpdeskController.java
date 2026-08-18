@@ -12,25 +12,29 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class HelpdeskController {
 
-    private final HelpdeskService service;
+    private final HelpdeskService helpdeskService;
 
+    // Create Ticket
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> createTicket(@ModelAttribute CreateTicketRequest request) {
-        return ResponseEntity.ok(service.createTicket(request));
+        return ResponseEntity.ok(helpdeskService.createTicket(request));
     }
 
-    @GetMapping
-    public ResponseEntity<?> getAllTickets() {
-        return ResponseEntity.ok(service.getAllTickets());
+    // Logged-in Employee Tickets
+    @GetMapping("/my-tickets")
+    public ResponseEntity<?> getMyTickets() {
+        return ResponseEntity.ok(helpdeskService.getMyTickets());
     }
 
+    // Ticket Details
     @GetMapping("/{ticketId}")
     public ResponseEntity<?> getTicket(@PathVariable String ticketId) {
-        return ResponseEntity.ok(service.getTicketById(ticketId));
+        return ResponseEntity.ok(helpdeskService.getTicketById(ticketId));
     }
 
+    // Dashboard Statistics
     @GetMapping("/stats")
     public ResponseEntity<?> getStats() {
-        return ResponseEntity.ok(service.getStats());
+        return ResponseEntity.ok(helpdeskService.getStats());
     }
 }
