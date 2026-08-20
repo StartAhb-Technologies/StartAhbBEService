@@ -2,6 +2,8 @@ spring:
   application:
     name: startup-crm-client-service
 
+#  jackson:
+#    date-format: dd-MM-yyyy
   servlet:
     multipart:
       max-file-size: 50MB
@@ -38,6 +40,8 @@ spring:
 #========
     password: root
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
+#    password: admin
+#    password: CHITTi14@siri
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 

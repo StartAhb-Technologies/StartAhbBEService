@@ -40,8 +40,8 @@ spring:
 #========
     password: root
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
-    password: admin
-    password: CHITTi14@siri
+#    password: admin
+#    password: CHITTi14@siri
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 
