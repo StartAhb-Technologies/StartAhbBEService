@@ -8,11 +8,15 @@ import java.util.Map;
 
 public interface HelpdeskService {
 
+    // Create a new helpdesk ticket
     TicketResponse createTicket(CreateTicketRequest request);
 
-    List<TicketResponse> getAllTickets();
+    // Get tickets of the logged-in employee
+    List<TicketResponse> getMyTickets();
 
+    // Get ticket details by ticket ID
     TicketResponse getTicketById(String ticketId);
 
+    // Get dashboard statistics
     Map<String, Long> getStats();
 }

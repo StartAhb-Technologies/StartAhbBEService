@@ -22,6 +22,7 @@ public class DashboardController {
     private final DashboardService dashboardService;
     private final ClientHrService clientHrService;
 
+
     @GetMapping("/summary")
     @PreAuthorize("hasAuthority('ROLE_ORG')")
     public ResponseEntity<DashboardResponse> getDashboard(Authentication authentication) {

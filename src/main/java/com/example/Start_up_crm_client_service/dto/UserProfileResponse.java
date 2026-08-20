@@ -14,4 +14,5 @@ public class UserProfileResponse {
     private UserCareerResponse career;
     private UserAddressResponse address;
     private List<UserEmergencyResponse> emergency;
+    private UserBankResponse bank;
 }

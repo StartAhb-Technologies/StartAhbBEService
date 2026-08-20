@@ -21,4 +21,14 @@ public class ClientHrController {
 
         return clientHrService.login(request);
     }
+
+    @PostMapping("/send-otp")
+    public OtpResponse sendOtp(@RequestBody SendOtpRequest request) {
+        return clientHrService.sendOtp(request);
+    }
+
+    @PostMapping("/verify-otp")
+    public OtpResponse verifyOtp(@RequestBody VerifyOtpRequest request) {
+        return clientHrService.verifyOtp(request);
+    }
 }
