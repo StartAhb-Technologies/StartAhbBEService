@@ -12,7 +12,6 @@ import java.util.Map;
 @FeignClient(name = "auth-service", url = "http://localhost:8080")
 public interface AuthServiceClient {
 
-
     @PostMapping("/auth/generate-token")
     Map<String, String> generateToken(GenerateTokenRequest request);
 

@@ -17,7 +17,6 @@ public class UserPersonal {
     private Long id;
 
     private Long userId; // 🔥 from JWT
-
     private String firstName;
     private String lastName;
     private String email;

@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import net.minidev.json.annotate.JsonIgnore;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -17,12 +18,13 @@ public class FamilyInfoDto {
 
     private Long userId;
     private String fatherName;
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate fatherDob;
     private String motherName;
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate motherDob;
     private String maritalStatus;
+    @JsonIgnore
     private List<DependentDto> dependents;
 
 }

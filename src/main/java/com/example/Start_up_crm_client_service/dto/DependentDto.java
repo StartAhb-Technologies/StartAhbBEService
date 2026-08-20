@@ -20,4 +20,5 @@ public class DependentDto {
     private LocalDate dependentDob;
     private String dependentGender;
     private String dependentRemarks;
+
 }
