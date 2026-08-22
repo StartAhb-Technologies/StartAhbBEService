@@ -1,5 +1,6 @@
 package com.example.Start_up_crm_client_service.feign;
 
+import com.example.Start_up_crm_client_service.config.FeignRetryConfig;
 import com.example.Start_up_crm_client_service.dto.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.Map;
 
-@FeignClient(name = "startup-authentication-service")
+@FeignClient(name = "startup-authentication-service" ,configuration = FeignRetryConfig.class)
 public interface AuthServiceClient {
 
     @PostMapping("/auth/generate-token")
