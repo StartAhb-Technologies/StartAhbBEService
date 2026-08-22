@@ -126,7 +126,7 @@ public class EmployeeOtherDetailServiceImpl implements EmployeeOtherDetailServic
         // Get user details from Authentication Service
         UserDto user = authServiceClient.getUserByEmail(email);
 
-        String clientCode = user.getClientCode();
+        String clientCode = user.getId();
         // Find Employee Other Details using clientCode
         List<EmployeeOtherDetails> details = employeeOtherDetailsRepository
                 .findAllByClientCode(clientCode);
