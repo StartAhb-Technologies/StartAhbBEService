@@ -41,7 +41,7 @@ spring:
 #    password: root
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
 #    password: admin
-    password: Rajiyadhav$21
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 
