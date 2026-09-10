@@ -38,7 +38,7 @@ spring:
 #<<<<<<<< HEAD:src/main/resources/application.yml
 #    password: CHITTi14@siri
 #========
-    password: root8
+    password: admin
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
 #    password: admin
 #    password: CHITTi14@siri
