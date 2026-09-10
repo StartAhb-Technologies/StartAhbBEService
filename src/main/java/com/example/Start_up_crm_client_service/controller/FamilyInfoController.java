@@ -35,10 +35,8 @@ public class FamilyInfoController {
 
             JwtPrincipal jwtPrincipal = (JwtPrincipal) authentication.getPrincipal();
 
-            // Set logged-in user's ID
             infoDTO.setUserId(jwtPrincipal.getId());
 
-            // Optional: Print logged-in user details
             System.out.println("Logged In User ID : " + jwtPrincipal.getId());
             System.out.println("Logged In Email   : " + jwtPrincipal.getUsername());
 

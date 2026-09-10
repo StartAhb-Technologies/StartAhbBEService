@@ -21,12 +21,12 @@ public class FamilyInfo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Configured as Long
     @Column(nullable = false, unique = true)
     private Long userId;
 
     private String fatherName;
     private LocalDate fatherDob;
+
     private String motherName;
     private LocalDate motherDob;
     private String maritalStatus;

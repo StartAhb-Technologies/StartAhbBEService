@@ -161,6 +161,8 @@ public class EmployeeController {
         employeeService.deleteWorkExperience(id);
     }
 
+    /*   Upload Photo only  */
+
     @PostMapping(value = "/employeeCard/photo", consumes = "multipart/form-data")
     public ResponseEntity<EmployeeCardResponse> uploadPhoto(
             @ModelAttribute EmployeeCardRequest employeeCardRequest) {
@@ -172,10 +174,7 @@ public class EmployeeController {
      * POST /api/employees/employeeCard/signature
      */
     @PostMapping(value = "/employeeCard/signature", consumes = "multipart/form-data")
-    public ResponseEntity<EmployeeCardResponse> uploadSignature(
-            @ModelAttribute EmployeeCardRequest employeeCardRequest) {
-
-
+    public ResponseEntity<EmployeeCardResponse> uploadSignature(@ModelAttribute EmployeeCardRequest employeeCardRequest) {
         return ResponseEntity.ok(employeeService.addEmployeeCard(employeeCardRequest));
     }
 
@@ -184,8 +183,9 @@ public class EmployeeController {
      * GET /api/employees/employeeCard/{employeeId}
      */
     // ============================================
-// GET PHOTO
-// ============================================
+
+    // GET PHOTO
+    // ============================================
 
     @GetMapping(value = "/employeeCard/photo/{employeeId}", produces = MediaType.IMAGE_JPEG_VALUE)
     @PreAuthorize("hasAuthority('ROLE_USER')")
@@ -237,11 +237,17 @@ public class EmployeeController {
 
         return ResponseEntity.ok(response);
     }
+
+    // Delete Employee Photo
+
     @DeleteMapping("/employeeCard/photo/{employeeId}")
     @PreAuthorize("hasAuthority('ROLE_USER')")
     public void deleteEmployeeCardPhoto(@PathVariable Long employeeId){
         employeeService.deleteEmployeeCardPhoto(employeeId);
     }
+
+    // Delete Employee Signature
+
     @DeleteMapping("/employeeCard/signature/{employeeId}")
     public void  deleteEmployeeCardSignature(@PathVariable Long employeeId){
         employeeService.deleteEmployeeCardSignature(employeeId);

@@ -4,7 +4,7 @@ import com.example.Start_up_crm_client_service.dto.*;
 import com.example.Start_up_crm_client_service.feign.AuthServiceClient;
 import com.example.Start_up_crm_client_service.repository.ClientHrRepository;
 import com.example.Start_up_crm_client_service.repository.ClientRepository;
-import com.example.Start_up_crm_client_service.producer.NotificationProducer;
+//import com.example.Start_up_crm_client_service.producer.NotificationProducer;
 import com.example.Start_up_crm_client_service.dto.NotificationEvent;
 
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class ClientHrServiceImpl implements ClientHrService {
     private final PasswordEncoder passwordEncoder;
     private final AuthServiceClient authServiceClient;
     private final OtpService otpService;
-    private final NotificationProducer notificationProducer;
+//    private final NotificationProducer notificationProducer;
 
 
 //    private final JwtTokenUtil jwtTokenUtil;
@@ -116,7 +116,7 @@ public class ClientHrServiceImpl implements ClientHrService {
         );
 
         // Publish to Kafka
-        notificationProducer.send(event);
+//        notificationProducer.send(event);
 
         return new OtpResponse(true, "OTP sent successfully");
     }
