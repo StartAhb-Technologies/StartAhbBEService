@@ -1,5 +1,6 @@
 package com.example.Start_up_crm_client_service.entity;
 
+import com.example.Start_up_crm_client_service.enums.DocumentCategory;
 import jakarta.persistence.*;
 import lombok.*;
 

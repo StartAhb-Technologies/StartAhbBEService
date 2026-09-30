@@ -1,20 +1,17 @@
 package com.example.Start_up_crm_client_service.entity;
 
+import com.example.Start_up_crm_client_service.enums.MaritalType;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "family_info")
-@Data
+@Getter
+@Setter
 public class FamilyInfo {
 
     @Id
@@ -29,14 +26,6 @@ public class FamilyInfo {
     private LocalDate fatherDob;
     private String motherName;
     private LocalDate motherDob;
-    private String maritalStatus;
-
-    @OneToMany(mappedBy = "familyInfo", cascade = CascadeType.ALL, orphanRemoval = true)
-    @ToString.Exclude
-    private List<Dependent> dependents = new ArrayList<>();
-
-    public void addDependent(Dependent dependent) {
-        dependents.add(dependent);
-        dependent.setFamilyInfo(this);
-    }
+    @Enumerated(EnumType.STRING)
+    private MaritalType maritalStatus;
 }

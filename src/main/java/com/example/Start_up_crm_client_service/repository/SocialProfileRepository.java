@@ -7,9 +7,6 @@ import java.util.Optional;
 
 public interface SocialProfileRepository extends JpaRepository<SocialProfile, Long> {
 
-
-    Optional<SocialProfile> findByEmployeeId(Long employeeId);
     Optional<SocialProfile> findByUserId(Long userId);
 
-    boolean existsByEmployeeId(Long employeeId);
 }

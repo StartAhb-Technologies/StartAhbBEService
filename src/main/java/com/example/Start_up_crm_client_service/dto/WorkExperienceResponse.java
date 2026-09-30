@@ -16,4 +16,6 @@ public class WorkExperienceResponse {
     private LocalDate toDate;
     private long noOfMonths;
     private String jobDescription;
+    private long totalMonths;
+    private long totalYears;
 }

@@ -1,4 +1,4 @@
-package com.example.Start_up_crm_client_service.entity;
+package com.example.Start_up_crm_client_service.enums;
 
 /**
  * Lifecycle status of a Policy Document.

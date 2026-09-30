@@ -41,7 +41,7 @@ spring:
 #    password: root
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
 #    password: admin
-    password: Rajiyadhav$21
+    password: 6300427181
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 
@@ -78,7 +78,7 @@ spring:
         spring.json.add.type.headers: false
 
 jwt:
-  secretKey: d6JnsQzWHtweFjBpaEsoZ0b2B7rSwKWNYc3ntoED0F0=
+  secretKey: 8RKYjQGP7ihAok/gsh3Xi4oqnGN9OorzHo9M+6hHFAQ=
   expirationMs: 3600000
   refreshExpirationMs: 86400000
 
@@ -107,4 +107,4 @@ notification:
     topic: notification-topic-v2
 
 file:
-  upload-dir: C:/uploads
+  upload-dir: uploads/

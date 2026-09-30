@@ -1,23 +1,20 @@
 package com.example.Start_up_crm_client_service.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.example.Start_up_crm_client_service.enums.DependentGender;
+import com.example.Start_up_crm_client_service.enums.DependentRelation;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.time.LocalDate;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
 public class DependentDto {
-
+    private Long userId;
     private String dependentName;
-    private String dependentRelation;
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    private DependentRelation dependentRelation;
     private LocalDate dependentDob;
-    private String dependentGender;
+    private DependentGender dependentGender;
     private String dependentRemarks;
 }

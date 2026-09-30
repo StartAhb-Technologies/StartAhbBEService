@@ -14,8 +14,6 @@ public interface PersonalInformationService {
             PersonalInformationRequest request
     );
 
-    // ================= Documents =================
-
     UserDocuments uploadProfilePhoto(Long userId, MultipartFile file);
 
     UserDocuments uploadSignature(Long userId, MultipartFile file);

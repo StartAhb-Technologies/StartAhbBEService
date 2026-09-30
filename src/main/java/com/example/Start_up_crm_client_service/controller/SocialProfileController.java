@@ -1,13 +1,15 @@
 package com.example.Start_up_crm_client_service.controller;
 
+import com.example.Start_up_crm_client_service.dto.HobbiesRequest;
+import com.example.Start_up_crm_client_service.dto.HobbiesResponse;
 import com.example.Start_up_crm_client_service.dto.SocialProfileRequest;
 import com.example.Start_up_crm_client_service.dto.SocialProfileResponse;
 import com.example.Start_up_crm_client_service.service.SocialProfileService;
-import com.example.Start_up_crm_client_service.util.JwtTokenUtil;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/social-profile")
@@ -15,56 +17,48 @@ import org.springframework.web.bind.annotation.*;
 public class SocialProfileController {
 
     private final SocialProfileService socialProfileService;
-    private final JwtTokenUtil jwtTokenUtil;
 
-    @PostMapping
-    public ResponseEntity<SocialProfileResponse> saveProfile(
-            @RequestBody SocialProfileRequest request) {
+    @PostMapping("/add")
+    public ResponseEntity<SocialProfileResponse> addAbout(@RequestBody SocialProfileRequest request) {
 
-        SocialProfileResponse response = socialProfileService.saveProfile(request);
-
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
-    }
-
-    @GetMapping("/{employeeId}")
-    public ResponseEntity<SocialProfileResponse> getProfile(@PathVariable Long employeeId) {
-
-        System.out.println("Inside Social Profile Controller");
-
-        SocialProfileResponse response = socialProfileService.getProfile(employeeId);
-
-        System.out.println("Response: " + response);
+        SocialProfileResponse response = socialProfileService.addAbout(request);
 
         return ResponseEntity.ok(response);
     }
+    @PostMapping("/add-hobby")
+    public ResponseEntity<HobbiesResponse> addHobbies(@RequestBody HobbiesRequest request){
+        HobbiesResponse response = socialProfileService.addHobby(request);
+        return ResponseEntity.ok(response);
+    }
+    @GetMapping("/get/{userId}")
+    public ResponseEntity<SocialProfileResponse> getProfile(@PathVariable Long userId) {
 
-    @GetMapping("/me")
-    public ResponseEntity<SocialProfileResponse> getMyProfile(
-            @RequestHeader("Authorization") String authHeader) {
-
-        // Remove "Bearer " from the Authorization header
-        String token = authHeader.substring(7);
-
-        // Extract userId from JWT
-        Long userId = jwtTokenUtil.extractUserId(token);
-
-        System.out.println("Logged in User ID : " + userId);
-
-        SocialProfileResponse response = socialProfileService.getMyProfile(userId);
+        SocialProfileResponse response = socialProfileService.getAbout(userId);
 
         return ResponseEntity.ok(response);
     }
-
-
-
-    @PutMapping("/{employeeId}")
+    @GetMapping("/get-hobbies/all/{userId}")
+    public ResponseEntity<List<HobbiesResponse>> getHobbies(@PathVariable Long userId){
+        List<HobbiesResponse> response = socialProfileService.getHobby(userId);
+        return ResponseEntity.ok(response);
+    }
+    @PutMapping("/update/{id}")
     public ResponseEntity<SocialProfileResponse> updateProfile(
-            @PathVariable Long employeeId,
+            @PathVariable Long id,
             @RequestBody SocialProfileRequest request) {
 
         SocialProfileResponse response =
-                socialProfileService.updateProfile(employeeId, request);
+                socialProfileService.updateAbout(id, request);
 
         return ResponseEntity.ok(response);
+    }
+    @PutMapping("/update-hobby/{id}")
+    public ResponseEntity<HobbiesResponse> updateHobbies(@PathVariable Long id , @RequestBody HobbiesRequest request){
+        HobbiesResponse response = socialProfileService.updateHobby(id,request);
+        return ResponseEntity.ok(response);
+    }
+    @DeleteMapping("/delete-hobby/{id}")
+    public void deleteHobbies(@PathVariable Long id){
+        socialProfileService.deleteHobby(id);
     }
 }

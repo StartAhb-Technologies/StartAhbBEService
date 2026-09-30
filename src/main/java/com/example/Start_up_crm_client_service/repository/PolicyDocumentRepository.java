@@ -1,7 +1,7 @@
 package com.example.Start_up_crm_client_service.repository;
 
 import com.example.Start_up_crm_client_service.entity.PolicyDocument;
-import com.example.Start_up_crm_client_service.entity.PolicyStatus;
+import com.example.Start_up_crm_client_service.enums.PolicyStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

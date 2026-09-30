@@ -1,6 +1,6 @@
 package com.example.Start_up_crm_client_service.dto;
 
-import com.example.Start_up_crm_client_service.entity.DocumentCategory;
+import com.example.Start_up_crm_client_service.enums.DocumentCategory;
 import lombok.Builder;
 import lombok.Data;
 

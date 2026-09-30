@@ -2,7 +2,7 @@ package com.example.Start_up_crm_client_service.service;
 
 import com.example.Start_up_crm_client_service.dto.UserDocumentResponse;
 import com.example.Start_up_crm_client_service.dto.UserDocumentUpdateRequest;
-import com.example.Start_up_crm_client_service.entity.DocumentCategory;
+import com.example.Start_up_crm_client_service.enums.DocumentCategory;
 import com.example.Start_up_crm_client_service.entity.UserDocument;
 import com.example.Start_up_crm_client_service.repository.UserDocumentRepository;
 import com.example.Start_up_crm_client_service.security.JwtPrincipal;
