@@ -88,7 +88,7 @@ public class BasicInformationServiceImpl
 
         BasicInformation employee =
                 repository
-                        .findByUserId(userId)
+                        .findById(userId)
                         .orElseThrow(() ->
                                 new RuntimeException("Employee not found"));
 

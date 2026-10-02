@@ -2,7 +2,7 @@ package com.example.Start_up_crm_client_service.service;
 
 import com.example.Start_up_crm_client_service.dto.PolicyDocumentResponse;
 import com.example.Start_up_crm_client_service.entity.PolicyDocument;
-import com.example.Start_up_crm_client_service.entity.PolicyStatus;
+import com.example.Start_up_crm_client_service.enums.PolicyStatus;
 import com.example.Start_up_crm_client_service.exception.PolicyNotFoundException;
 import com.example.Start_up_crm_client_service.exception.PolicyStorageException;
 import com.example.Start_up_crm_client_service.repository.PolicyDocumentRepository;

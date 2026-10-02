@@ -26,9 +26,7 @@ import java.util.UUID;
 public class PersonalInformationServiceImpl implements PersonalInformationService {
 
     private final UserPersonalRepository userPersonalRepository;
-
     private final UserAddressRepository userAddressRepository;
-
     private final UserDocumentsRepository userDocumentsRepository;
 
     @Value("${file.upload-dir}")
@@ -121,11 +119,10 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
         return getPersonalInformation(userId);
     }
 
-    private UserDocuments uploadFile(Long userId,
+    private UserDocuments uploadFile(Long UserId,
                                      MultipartFile file,
                                      String folder,
                                      boolean profilePhoto) {
-
         try {
 
             if (file.isEmpty()) {
@@ -140,8 +137,6 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
 
             Path uploadPath = Paths.get(uploadDir, folder);
 
-            System.out.println("Upload Path: " + uploadPath.toAbsolutePath());
-
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
             }
@@ -155,10 +150,10 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
                     StandardCopyOption.REPLACE_EXISTING);
 
             UserDocuments documents = userDocumentsRepository
-                    .findByUserId(userId)
+                    .findByUserId(UserId)
                     .orElse(
                             UserDocuments.builder()
-                                    .userId(userId)
+                                    .userId(UserId)
                                     .build()
                     );
 
@@ -218,10 +213,10 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
     }
 
     @Override
-    public void deleteSignature(Long userId) {
+    public void deleteSignature(Long id) {
 
         UserDocuments documents = userDocumentsRepository
-                .findByUserId(userId)
+                .findByUserId(id)
                 .orElseThrow(() ->
                         new RuntimeException("Documents not found"));
 

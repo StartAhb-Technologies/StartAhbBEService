@@ -41,7 +41,7 @@ spring:
     password: admin
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
 #    password: admin
-#    password: CHITTi14@siri
+#    password: Rajiyadhav$21
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 
@@ -103,4 +103,4 @@ logging:
     org.springframework.security: WARN
 
 file:
-  upload-dir: C:/uploads
+  upload-dir: uploads/

@@ -1,6 +1,6 @@
 package com.example.Start_up_crm_client_service.dto;
 
-import com.example.Start_up_crm_client_service.entity.StatusEducation;
+import com.example.Start_up_crm_client_service.enums.StatusEducation;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -12,6 +12,7 @@ public class EmployeeEducationResponse {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
     private long employeeId;
+    private String college;
     private String degree;
     private String field;
     private long year;

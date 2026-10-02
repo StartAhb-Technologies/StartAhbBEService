@@ -1,133 +1,79 @@
 package com.example.Start_up_crm_client_service.service;
 
+import com.example.Start_up_crm_client_service.dto.HobbiesRequest;
+import com.example.Start_up_crm_client_service.dto.HobbiesResponse;
 import com.example.Start_up_crm_client_service.dto.SocialProfileRequest;
 import com.example.Start_up_crm_client_service.dto.SocialProfileResponse;
+import com.example.Start_up_crm_client_service.entity.Hobbies;
 import com.example.Start_up_crm_client_service.entity.SocialProfile;
+import com.example.Start_up_crm_client_service.repository.HobbiesRepository;
 import com.example.Start_up_crm_client_service.repository.SocialProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class SocialProfileServiceImpl implements SocialProfileService {
 
     private final SocialProfileRepository repository;
+    private final HobbiesRepository hobbyrepo;
 
-    @Override
-    public SocialProfileResponse saveProfile(SocialProfileRequest request) {
-
-        if (repository.existsByEmployeeId(request.getEmployeeId())) {
-            throw new RuntimeException("Social Profile already exists for Employee ID : " + request.getEmployeeId());
+    public SocialProfileResponse addAbout(SocialProfileRequest request){
+        SocialProfile socialProfile = new SocialProfile();
+        socialProfile.setUserId(request.getUserId());
+        socialProfile.setAbout(request.getAbout());
+        SocialProfile create = repository.save(socialProfile);
+        return converttoResponse(create);
+    }
+    public SocialProfileResponse getAbout(Long userId){
+        return converttoResponse(repository.findByUserId(userId).orElseThrow(()-> new RuntimeException("Social Profile cant be found for the user")));
+    }
+    public SocialProfileResponse updateAbout(Long id , SocialProfileRequest request){
+        SocialProfile update = repository.findById(id).orElseThrow(()-> new RuntimeException("Social Profile cant be found for the user"));
+        if (request.getAbout()!=null) {
+            update.setAbout(request.getAbout());
         }
-
-        SocialProfile profile = mapToEntity(request);
-
-        SocialProfile saved = repository.save(profile);
-
-        return mapToResponse(saved);
+        SocialProfile updated = repository.save(update);
+        return converttoResponse(updated);
     }
-
-    @Override
-    public SocialProfileResponse getProfile(Long employeeId) {
-
-        SocialProfile profile = repository.findByEmployeeId(employeeId)
-                .orElseThrow(() ->
-                        new RuntimeException("Social Profile not found"));
-
-        return mapToResponse(profile);
+    public HobbiesResponse addHobby(HobbiesRequest hobby){
+        Hobbies response = new Hobbies();
+        response.setUserId(hobby.getUserId());
+        response.setHobby(hobby.getHobby());
+        Hobbies create = hobbyrepo.save(response);
+        return converttoHobbyResponse(create);
     }
-
-    @Override
-    public SocialProfileResponse getMyProfile(Long userId) {
-
-        SocialProfile profile = repository.findByUserId(userId)
-                .orElseThrow(() ->
-                        new RuntimeException("Your social profile data is not available."));
-
-        return mapToResponse(profile);
+    public List<HobbiesResponse> getHobby(Long userId){
+        return hobbyrepo.findByUserId(userId).stream()
+                .map(this::converttoHobbyResponse)
+                .collect(Collectors.toList());
     }
-
-    
-
-    @Override
-    public SocialProfileResponse updateProfile(Long employeeId,
-                                               SocialProfileRequest request) {
-
-        SocialProfile profile = repository.findByEmployeeId(employeeId)
-                .orElseThrow(() ->
-                        new RuntimeException("Social Profile not found"));
-
-        profile.setEmployeeCode(request.getEmployeeCode());
-        profile.setEmployeeName(request.getEmployeeName());
-        profile.setCompany(request.getCompany());
-        profile.setDepartment(request.getDepartment());
-        profile.setAbout(request.getAbout());
-        profile.setPrefix(request.getPrefix());
-        profile.setFirstName(request.getFirstName());
-        profile.setMiddleName(request.getMiddleName());
-        profile.setLastName(request.getLastName());
-        profile.setSignature(request.getSignature());
-        profile.setWorkCompany(request.getWorkCompany());
-        profile.setDesignation(request.getDesignation());
-        profile.setExperience(request.getExperience());
-        profile.setEducation(request.getEducation());
-        profile.setQualification(request.getQualification());
-        profile.setPassingYear(request.getPassingYear());
-        profile.setHobbies(request.getHobbies());
-
-        SocialProfile updated = repository.save(profile);
-
-        return mapToResponse(updated);
+    public HobbiesResponse updateHobby(Long id, HobbiesRequest request){
+        Hobbies hobby = hobbyrepo.findById(id).orElseThrow(()-> new RuntimeException("Hobby cant be fetched"));
+        if (hobby.getHobby()!=null){
+            hobby.setHobby(request.getHobby());
+        }
+        Hobbies updated = hobbyrepo.save(hobby);
+        return converttoHobbyResponse(updated);
     }
-
-    // ---------------- Helper Methods ----------------
-
-    private SocialProfile mapToEntity(SocialProfileRequest request) {
-
-        return SocialProfile.builder()
-                .employeeId(request.getEmployeeId())
-                .employeeCode(request.getEmployeeCode())
-                .employeeName(request.getEmployeeName())
-                .company(request.getCompany())
-                .department(request.getDepartment())
-                .about(request.getAbout())
-                .prefix(request.getPrefix())
-                .firstName(request.getFirstName())
-                .middleName(request.getMiddleName())
-                .lastName(request.getLastName())
-                .signature(request.getSignature())
-                .workCompany(request.getWorkCompany())
-                .designation(request.getDesignation())
-                .experience(request.getExperience())
-                .education(request.getEducation())
-                .qualification(request.getQualification())
-                .passingYear(request.getPassingYear())
-                .hobbies(request.getHobbies())
-                .build();
+    public void deleteHobby(Long id){
+        hobbyrepo.deleteById(id);
     }
-
-    private SocialProfileResponse mapToResponse(SocialProfile profile) {
-
-        return SocialProfileResponse.builder()
-                .id(profile.getId())
-                .employeeId(profile.getEmployeeId())
-                .employeeCode(profile.getEmployeeCode())
-                .employeeName(profile.getEmployeeName())
-                .company(profile.getCompany())
-                .department(profile.getDepartment())
-                .about(profile.getAbout())
-                .prefix(profile.getPrefix())
-                .firstName(profile.getFirstName())
-                .middleName(profile.getMiddleName())
-                .lastName(profile.getLastName())
-                .signature(profile.getSignature())
-                .workCompany(profile.getWorkCompany())
-                .designation(profile.getDesignation())
-                .experience(profile.getExperience())
-                .education(profile.getEducation())
-                .qualification(profile.getQualification())
-                .passingYear(profile.getPassingYear())
-                .hobbies(profile.getHobbies())
-                .build();
+    public SocialProfileResponse converttoResponse(SocialProfile request){
+        SocialProfileResponse response = new SocialProfileResponse();
+        response.setId(request.getId());
+        response.setUserId(request.getUserId());
+        response.setAbout(request.getAbout());
+        return response;
+    }
+    public HobbiesResponse converttoHobbyResponse(Hobbies hobby){
+        HobbiesResponse response  = new HobbiesResponse();
+        response.setId(hobby.getId());
+        response.setUserId(hobby.getUserId());
+        response.setHobby(hobby.getHobby());
+        return response;
     }
 }
