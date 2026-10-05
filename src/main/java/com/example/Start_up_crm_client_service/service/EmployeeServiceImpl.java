@@ -1,13 +1,31 @@
+
 package com.example.Start_up_crm_client_service.service;
 
-import com.example.Start_up_crm_client_service.dto.AddEmployeeRequest;
-import com.example.Start_up_crm_client_service.dto.EmployeeResponse;
+import com.example.Start_up_crm_client_service.dto.*;
 import com.example.Start_up_crm_client_service.entity.Employee;
+import com.example.Start_up_crm_client_service.entity.EmployeeCard;
+import com.example.Start_up_crm_client_service.entity.EmployeeEducation;
+import com.example.Start_up_crm_client_service.entity.WorkExperience;
+import com.example.Start_up_crm_client_service.repository.EmployeeCardRepository;
+import com.example.Start_up_crm_client_service.repository.EmployeeEducationRepository;
 import com.example.Start_up_crm_client_service.repository.EmployeeRepository;
+import com.example.Start_up_crm_client_service.repository.WorkExperienceRepository;
+import com.example.Start_up_crm_client_service.security.JwtPrincipal;
+import jakarta.annotation.PostConstruct;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.Principal;
 import java.util.List;
+
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -15,7 +33,6 @@ import java.util.stream.Collectors;
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
-
     // ───────────────────────── CREATE ─────────────────────────
     @Override
     public EmployeeResponse addEmployee(
@@ -102,15 +119,19 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         e.setFirstName(r.getFirstName());
         e.setLastName(r.getLastName());
+        e.setFullName(r.getFullName());
         e.setEmail(r.getEmail());
         e.setPhone(r.getPhone());
         e.setDepartment(r.getDepartment());
         e.setDesignation(r.getDesignation());
         e.setRole(r.getRole());
         e.setSalary(r.getSalary());
+        e.setEmployeeCode(r.getEmployeeCode());
         e.setJoiningDate(r.getJoiningDate());
         e.setStatus(r.getStatus());
-
+        e.setDateOfBirth(r.getDateOfBirth());
+        e.setMaritalStatus(r.getMaritalStatus());
+        e.setBloodGroup(r.getBloodGroup());
         e.setPanNumber(r.getPanNumber());
         e.setAadhaarNumber(r.getAadhaarNumber());
         e.setUan(r.getUan());
@@ -121,7 +142,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         try {
             if (r.getAadhaarDocument() != null)
                 e.setAadhaarDocument(r.getAadhaarDocument().getBytes());
-
             if (r.getPanDocument() != null)
                 e.setPanDocument(r.getPanDocument().getBytes());
 
@@ -159,6 +179,9 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .role(e.getRole())
                 .salary(e.getSalary())
                 .joiningDate(e.getJoiningDate())
+                .bloodGroup(e.getBloodGroup())
                 .build();
     }
-}
+
+
+    }

@@ -12,7 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/profile")
 @RequiredArgsConstructor
-@CrossOrigin("*")
+//@CrossOrigin("*")
 public class UserProfileController {
 
     private final UserProfileService service;
@@ -133,5 +133,19 @@ public class UserProfileController {
     @PreAuthorize("hasAuthority('ROLE_ORG')")
     public ResponseEntity<UserProfileResponse> getUserProfile(@PathVariable Long userId) {
         return ResponseEntity.ok(service.getUserProfile(userId));
+    }
+
+    // ================= BANK DETAILS =================//
+
+    @GetMapping("/me/bank")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ORG', 'ROLE_EMP')")
+    public ResponseEntity<UserBankResponse> getMyBank(){
+        return ResponseEntity.ok(service.getMyBank());
+    }
+
+    @PutMapping("/me/bank")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ORG', 'ROLE_EMP')")
+    public ResponseEntity<UserBankResponse> updateMyBank(@RequestBody UserBankRequest dto) {
+        return ResponseEntity.ok(service.updateBank(dto));
     }
 }

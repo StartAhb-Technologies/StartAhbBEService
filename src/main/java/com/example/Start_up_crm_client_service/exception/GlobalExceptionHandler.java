@@ -76,9 +76,25 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception ex) {
         logger.error("Unexpected error: ", ex);
+        ex.printStackTrace();   // <-- Add this
         ApiResponse<Void> response = ApiResponse.error(
                 "An unexpected error occurred",
                 HttpStatus.INTERNAL_SERVER_ERROR.value());
         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+
+    @ExceptionHandler(AssetNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> assetNotFoundException(AssetNotFoundException exception) {
+
+        ApiResponse<Void> response = ApiResponse.error(
+                exception.getMessage(),
+                HttpStatus.NOT_FOUND.value()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+
+
 }

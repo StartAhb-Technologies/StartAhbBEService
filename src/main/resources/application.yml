@@ -35,8 +35,16 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/startup_crm_client
     username: root
+#<<<<<<<< HEAD:src/main/resources/application.yml
+#    password: CHITTi14@siri
+#========
     password: admin
+#>>>>>>>> origin/Onboarding_module:target/classes/application.yml
+#    password: admin
+#    password: Rajiyadhav$21
     driver-class-name: com.mysql.cj.jdbc.Driver
+
+
 
   jpa:
     hibernate:
@@ -76,6 +84,15 @@ eureka:
     service-url:
       defaultZone: http://localhost:8761/eureka/
 
+  feign:
+    client:
+      config:
+        default:
+          connectTimeout: 2000
+          readTimeout: 3000
+          loggerLevel: basic   # switch to 'full' temporarily to see retry attempts in logs
+
+
 debug: false
 
 logging:
@@ -84,3 +101,6 @@ logging:
     org.hibernate.SQL: WARN
     org.hibernate.type.descriptor.sql.BasicBinder: ERROR
     org.springframework.security: WARN
+
+file:
+  upload-dir: uploads/

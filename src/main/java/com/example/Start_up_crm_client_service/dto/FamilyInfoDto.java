@@ -1,5 +1,6 @@
 package com.example.Start_up_crm_client_service.dto;
 
+import com.example.Start_up_crm_client_service.enums.MaritalType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,8 +24,6 @@ public class FamilyInfoDto {
     private String motherName;
     @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate motherDob;
-    private String maritalStatus;
-    @JsonIgnore
-    private List<DependentDto> dependents;
+    private MaritalType maritalStatus;
 
 }

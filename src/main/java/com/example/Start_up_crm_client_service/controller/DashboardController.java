@@ -16,11 +16,12 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
-@CrossOrigin("*")
+//@CrossOrigin("*")
 public class DashboardController {
 
     private final DashboardService dashboardService;
     private final ClientHrService clientHrService;
+
 
     @GetMapping("/summary")
     @PreAuthorize("hasAuthority('ROLE_ORG')")

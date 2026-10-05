@@ -1,15 +1,17 @@
 package com.example.Start_up_crm_client_service.controller;
 
-import com.example.Start_up_crm_client_service.dto.AddEmployeeRequest;
-import com.example.Start_up_crm_client_service.dto.EmployeeResponse;
+import com.example.Start_up_crm_client_service.dto.*;
+
 import com.example.Start_up_crm_client_service.security.JwtPrincipal;
 import com.example.Start_up_crm_client_service.service.ClientHrService;
 import com.example.Start_up_crm_client_service.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -17,7 +19,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/employees")
 @RequiredArgsConstructor
-@CrossOrigin("*")
+//@CrossOrigin("*")
 public class EmployeeController {
 
     private final EmployeeService employeeService;
