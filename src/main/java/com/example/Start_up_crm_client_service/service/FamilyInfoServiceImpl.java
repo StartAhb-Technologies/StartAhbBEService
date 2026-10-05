@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +33,9 @@ public class FamilyInfoServiceImpl implements FamilyInfoService{
         return principal.getId();
     }
     @Transactional(readOnly = true)
+
     public Optional<FamilyInfo> getFamilyInfoByUserId(Long userId) {
+
         return repository.findByUserId(userId);
     }
 

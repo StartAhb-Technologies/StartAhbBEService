@@ -20,7 +20,6 @@ public class FamilyInfo {
 
     @Column(nullable = false, unique = true)
     private Long userId;
-
     private String fatherName;
     private LocalDate fatherDob;
 
