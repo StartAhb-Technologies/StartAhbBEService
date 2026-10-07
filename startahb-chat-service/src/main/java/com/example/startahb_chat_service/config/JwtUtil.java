@@ -45,7 +45,17 @@ public class JwtUtil {
             email = claims.getSubject();
         }
 
-        String username = claims.get("username", String.class);
+        // The Auth service's token currently carries only: sub (email), userId, roles.
+        // So the display name is resolved in this order:
+        //   1. a "username" claim, if the Auth service ever adds one
+        //   2. other common name claims
+        //   3. the part of the email before "@"  <- what the dashboard's
+        //      "Welcome, <name>!" already shows, so chat matches the first page.
+        String username = firstNonBlank(
+                claims.get("username", String.class),
+                claims.get("preferred_username", String.class),
+                claims.get("name", String.class),
+                localPart(email));
         @SuppressWarnings("unchecked")
         List<String> roles = claims.get("roles", List.class);
 
@@ -56,6 +66,25 @@ public class JwtUtil {
                 .roles(roles)
                 .build();
     }
+    /** "aadhya@x.com" -> "aadhya"; returns null if there is no usable email. */
+    private static String localPart(String email) {
+        if (email == null) {
+            return null;
+        }
+        int at = email.indexOf('@');
+        String part = at > 0 ? email.substring(0, at) : email;
+        return part.isBlank() ? null : part;
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) {
+                return v;
+            }
+        }
+        return null;
+    }
+
 
     public boolean validateToken(String token) {
         try {

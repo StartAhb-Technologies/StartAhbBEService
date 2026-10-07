@@ -12,4 +12,7 @@ public class ChatMessageResponseDTO {
     private String message;
     private String status;
     private String createdAt;
+    /** TEXT or SYSTEM (group create/rename/join/leave notices) — lets the UI style them differently. */
+    private String type;
+
 }

@@ -7,4 +7,7 @@ import java.util.List;
 
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> {
     List<ChatMessage> findByChatRoomIdOrderByCreatedAtAsc(Long chatRoomId);
+
+    /** Newest message of a room (chat-list preview) without loading the whole history. */
+    java.util.Optional<ChatMessage> findFirstByChatRoomIdOrderByCreatedAtDescIdDesc(Long chatRoomId);
 }
