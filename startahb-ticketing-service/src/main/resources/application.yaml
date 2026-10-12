@@ -8,7 +8,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/ticketing_db
     username: root
-    password: root
+    password: chintu
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -89,7 +89,7 @@ logging:
 
 
 jwt:
-  secretKey: RDrloZ1Rz7vkPjnnLG3VrG+KmkXQbbHvrKlrYfwPgCM=
+  secretKey: Fq1WjepyGqRP09ydUoNH5y0sorKb2NGIKGgUStzReos=
   expirationMs: 3600000  # Token expiration in milliseconds (1 hour)
   refreshExpirationMs: 86400000  # Refresh token expiration (24 hours)
 

@@ -66,10 +66,10 @@ public class JwtTokenUtil {
 
     public Long getUserIdFromRequest(HttpServletRequest request) {
         String token=extractTokenFromRequest(request);
-        return extractAllClaims(token).get("id", Long.class); // ✅ Extract userId claim
+        return extractAllClaims(token).get("userId", Long.class); // ✅ Extract userId claim
     }
     public Long getUserIdFromToken(String token) {
-        return extractAllClaims(token).get("id", Long.class); // ✅ Extract userId claim
+        return extractAllClaims(token).get("userId", Long.class); // ✅ Extract userId claim
     }
 
     public Date extractExpiration(String token) {
