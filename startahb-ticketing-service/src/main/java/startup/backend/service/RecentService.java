@@ -15,4 +15,6 @@ public interface RecentService {
     void removeRecentItem(Long itemId, String itemType);
 
     List<RecentItemResponse> searchRecentItems(String search);
+
+    List<RecentItemResponse> filterRecentItems(String itemType);
 }

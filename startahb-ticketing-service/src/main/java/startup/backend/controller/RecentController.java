@@ -42,4 +42,10 @@ public class RecentController {
 
         return ResponseEntity.ok(recentService.searchRecentItems(query));
     }
+
+    @GetMapping("/filter")
+    public ResponseEntity<List<RecentItemResponse>> filterRecentItems(
+            @RequestParam(required = false) String type) {
+        return ResponseEntity.ok(recentService.filterRecentItems(type));
+    }
 }

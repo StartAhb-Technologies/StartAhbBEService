@@ -9,11 +9,13 @@ import startup.backend.dto.RecentItemResponse;
 import startup.backend.entity.RecentItem;
 import startup.backend.enums.RecentItemType;
 import startup.backend.repository.RecentItemRepository;
+import startup.backend.repository.TaskRepository;
 import startup.backend.service.RecentService;
 import startup.backend.util.JwtTokenUtil;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +23,7 @@ import java.util.List;
 public class RecentServiceImpl implements RecentService {
 
     private final RecentItemRepository recentItemRepository;
+    private final TaskRepository taskRepository;
     private final JwtTokenUtil jwtTokenUtil;
     private final HttpServletRequest request;
 
@@ -39,12 +42,17 @@ public class RecentServiceImpl implements RecentService {
 
     @Override
     public RecentItemResponse addOrUpdateRecentItem(RecentItemRequest request) {
-        validateItemReference(request.getItemId(), request.getItemType());
+        validateRequest(request);
+        validateItemExists(request);
 
         Long userId = getCurrentUserId();
 
         RecentItem recentItem = recentItemRepository
-                .findByUserIdAndItemIdAndItemType(userId, request.getItemId(), request.getItemType())
+                .findByUserIdAndItemIdAndItemType(
+                        userId,
+                        request.getItemId(),
+                        request.getItemType()
+                )
                 .orElseGet(RecentItem::new);
 
         recentItem.setUserId(userId);
@@ -91,6 +99,28 @@ public class RecentServiceImpl implements RecentService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<RecentItemResponse> filterRecentItems(String itemType) {
+        Long userId = getCurrentUserId();
+
+        if (itemType == null || itemType.isBlank()) {
+            return recentItemRepository
+                    .findByUserIdOrderByLastAccessedAtDesc(userId)
+                    .stream()
+                    .map(this::toResponse)
+                    .toList();
+        }
+
+        RecentItemType type = parseItemType(itemType);
+
+        return recentItemRepository
+                .findByUserIdAndItemTypeOrderByLastAccessedAtDesc(userId, type)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     private Long getCurrentUserId() {
         Long userId = jwtTokenUtil.getUserIdFromRequest(request);
 
@@ -129,21 +159,48 @@ public class RecentServiceImpl implements RecentService {
         }
     }
 
+    private void validateItemExists(RecentItemRequest request) {
+        switch (request.getItemType()) {
+            case TICKET -> {
+                if (!taskRepository.existsById(request.getItemId())) {
+                    throw new IllegalArgumentException("Ticket not found: " + request.getItemId());
+                }
+            }
+
+            case BOARD, SPACE -> {
+                // Validate using the corresponding module's service
+                // when that module becomes available.
+            }
+        }
+    }
+
     private RecentItemType parseItemType(String itemType) {
         try {
-            return RecentItemType.valueOf(itemType.trim().toUpperCase());
+            return RecentItemType.valueOf(
+                    itemType.trim().toUpperCase(Locale.ROOT)
+            );
         } catch (IllegalArgumentException ex) {
             throw new IllegalArgumentException("Invalid recent item type: " + itemType);
         }
     }
 
     private RecentItemResponse toResponse(RecentItem item) {
-        return RecentItemResponse.builder()
-                .id(item.getId())
-                .itemId(item.getItemId())
-                .itemType(item.getItemType())
-                .spaceId(item.getSpaceId())
-                .lastAccessedAt(item.getLastAccessedAt())
-                .build();
+        RecentItemResponse.RecentItemResponseBuilder response =
+                RecentItemResponse.builder()
+                        .id(item.getId())
+                        .itemId(item.getItemId())
+                        .itemType(item.getItemType())
+                        .spaceId(item.getSpaceId())
+                        .lastAccessedAt(item.getLastAccessedAt());
+
+        if (item.getItemType() == RecentItemType.TICKET) {
+            taskRepository.findById(item.getItemId())
+                    .ifPresent(task -> {
+                        response.title(task.getTitle());
+                        response.summary(task.getDescription());
+                    });
+        }
+
+        return response.build();
     }
 }
