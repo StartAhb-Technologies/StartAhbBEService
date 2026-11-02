@@ -234,4 +234,8 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
 
         userDocumentsRepository.save(documents);
     }
+    public String getPanNumber(Long userId){
+        UserPersonal response = userPersonalRepository.findByUserId(userId).orElseThrow(()-> new RuntimeException("No panNumber Found"));
+        return response.getPanNumber();
+    }
 }

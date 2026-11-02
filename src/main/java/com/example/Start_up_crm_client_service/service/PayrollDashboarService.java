@@ -12,7 +12,7 @@ public class PayrollDashboarService
 {
     private final EmployeeCompensationService employeeCompensationServiceservice;
     private final PayslipArchiveService payslipArchiveServiceservice;
-    private  final StatutoryAndBankDetailsService statutoryAndBankDetailsServiceservice;
+//    private  final StatutoryAndBankDetailsService statutoryAndBankDetailsServiceservice;
     private final TaxInvestmentSummaryService taxInvestmentSummaryServiceservice;
 
 
@@ -20,7 +20,7 @@ public class PayrollDashboarService
     {
         EmployeeCompensationResponse compensation= employeeCompensationServiceservice.getCurrentEmployeeCompensation();
         List<PayslipArchiveResponse>  payslips= payslipArchiveServiceservice.getLast12Months();
-        StatutoryAndBankDetailsRes statutoryAndBankDetails= statutoryAndBankDetailsServiceservice.getStatutoryAndBankDetails();
+//        StatutoryAndBankDetailsRes statutoryAndBankDetails= statutoryAndBankDetailsServiceservice.getStatutoryAndBankDetails();
         TaxInvestmentSummaryResponse taxInvestmentSummary= taxInvestmentSummaryServiceservice.getTaxInvestmentSummary();
 
 
@@ -30,7 +30,7 @@ public class PayrollDashboarService
         return PayrollDashboardResponse.builder()
                 .compensation(compensation)
                 .payslips(payslips)
-                .statutoryAndBankDetails(statutoryAndBankDetails)
+//                .statutoryAndBankDetails(statutoryAndBankDetails)
                 .taxInvestmentSummary(taxInvestmentSummary)
                 .build();
     }

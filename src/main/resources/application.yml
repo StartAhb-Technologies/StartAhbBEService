@@ -2,8 +2,6 @@ spring:
   application:
     name: startup-crm-client-service
 
-#  jackson:
-#    date-format: dd-MM-yyyy
   servlet:
     multipart:
       max-file-size: 50MB
@@ -38,7 +36,7 @@ spring:
 #<<<<<<<< HEAD:src/main/resources/application.yml
 #    password: CHITTi14@siri
 #========
-    password: admin
+    password: 6300427181
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
 #    password: admin
 #    password: Rajiyadhav$21
@@ -69,7 +67,7 @@ spring:
             enable: true
 
 jwt:
-  secretKey: d6JnsQzWHtweFjBpaEsoZ0b2B7rSwKWNYc3ntoED0F0=
+  secretKey: 8RKYjQGP7ihAok/gsh3Xi4oqnGN9OorzHo9M+6hHFAQ=
   expirationMs: 3600000
   refreshExpirationMs: 86400000
 

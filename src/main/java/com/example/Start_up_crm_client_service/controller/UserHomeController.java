@@ -17,7 +17,7 @@ public class UserHomeController {
     private final UserHomeService userHomeService;
 
     @GetMapping("/get")
-    public ResponseEntity<UserHomeResponse> getHomeData() {
+    public ResponseEntity<UserHomeResponse> getUserHomeData() {
         return ResponseEntity.ok(userHomeService.getEmployeeHome());
     }
 

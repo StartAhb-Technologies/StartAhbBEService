@@ -85,6 +85,11 @@ public class PersonalInformationController {
         return ResponseEntity.ok("Signature deleted successfully");
     }
 
+    @GetMapping("/user-pan/{id}")
+    public ResponseEntity<String> getUserPan(@PathVariable Long id){
+        return ResponseEntity.ok(personalInformationService.getPanNumber(id));
+    }
+
 
 
 }

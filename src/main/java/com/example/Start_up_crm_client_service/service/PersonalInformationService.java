@@ -20,6 +20,8 @@ public interface PersonalInformationService {
 
     UserDocuments getDocuments(Long userId);
 
+    String getPanNumber(Long userId);
+
     void deleteProfilePhoto(Long userId);
 
     void deleteSignature(Long userId);
