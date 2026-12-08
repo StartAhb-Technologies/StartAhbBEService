@@ -2,6 +2,8 @@ spring:
   application:
     name: startup-crm-client-service
 
+#  jackson:
+#    date-format: dd-MM-yyyy
   servlet:
     multipart:
       max-file-size: 50MB
@@ -39,7 +41,7 @@ spring:
     password: 6300427181
 #>>>>>>>> origin/Onboarding_module:target/classes/application.yml
 #    password: admin
-#    password: Rajiyadhav$21
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 
@@ -65,6 +67,15 @@ spring:
           auth: true
           starttls:
             enable: true
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
 
 jwt:
   secretKey: 8RKYjQGP7ihAok/gsh3Xi4oqnGN9OorzHo9M+6hHFAQ=
@@ -99,6 +110,10 @@ logging:
     org.hibernate.SQL: WARN
     org.hibernate.type.descriptor.sql.BasicBinder: ERROR
     org.springframework.security: WARN
+
+notification:
+  kafka:
+    topic: notification-topic-v2
 
 file:
   upload-dir: uploads/
