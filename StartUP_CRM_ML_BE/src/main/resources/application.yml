@@ -52,7 +52,7 @@ server:
   port: 8083
 
 jwt:
-  secretKey: M8WxEfbtP3FTXJUEEGiLPrOClJQKEW6Wyh2w9qPkFRU=
+  secretKey: HPS8DDKJmAZsf6q8lKPUT78CMBBiRl8xgHWUABbcDyQ=
   expirationMs: 3600000
 
 eureka:

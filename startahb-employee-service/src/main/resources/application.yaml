@@ -20,7 +20,7 @@ spring:
     open-in-view: false
 
 jwt:
-  secretKey: YQ1HFyQaUYF5SdC8a/ubc8cduVSiy/U1Co6L5JmlB4w=
+  secretKey: HPS8DDKJmAZsf6q8lKPUT78CMBBiRl8xgHWUABbcDyQ=
   expirationMs: 3600000  # Token expiration in milliseconds (1 hour)
   refreshExpirationMs: 86400000  # Refresh token expiration (24 hours)
 

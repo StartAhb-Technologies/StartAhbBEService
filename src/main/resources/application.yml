@@ -72,7 +72,7 @@ spring:
         spring.json.add.type.headers: false
 
 jwt:
-  secretKey: 8RKYjQGP7ihAok/gsh3Xi4oqnGN9OorzHo9M+6hHFAQ=
+  secretKey: HPS8DDKJmAZsf6q8lKPUT78CMBBiRl8xgHWUABbcDyQ=
   expirationMs: 3600000
   refreshExpirationMs: 86400000
 
