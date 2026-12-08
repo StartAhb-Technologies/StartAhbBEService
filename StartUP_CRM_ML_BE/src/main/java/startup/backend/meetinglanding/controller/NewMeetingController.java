@@ -7,6 +7,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import startup.backend.meetinglanding.dto.ScheduleMeetingRequest;
 import startup.backend.meetinglanding.entity.NewMeeting;
+import startup.backend.meetinglanding.security.CustomUserDetails;
 import startup.backend.meetinglanding.service.NewMeetingService;
 
 import java.util.List;
@@ -21,7 +22,9 @@ public class NewMeetingController {
     @PostMapping("/scheduleMeeting")
     public NewMeeting scheduleNewMeeting(@RequestBody ScheduleMeetingRequest scheduleMeetingRequest) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String userEmail = authentication.getName();
+        String userEmail = (authentication.getPrincipal() instanceof CustomUserDetails cud)
+                ? cud.getEmail()
+                : authentication.getName();
         return newMeetingService.scheduleNewMeeting(scheduleMeetingRequest, userEmail);
     }
 
