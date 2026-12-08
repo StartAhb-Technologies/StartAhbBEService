@@ -37,6 +37,4 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addViewController("/{spring:[^\\.]+}")
                 .setViewName("forward:/index.html");
     }
-
-
 }

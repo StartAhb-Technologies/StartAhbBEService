@@ -22,7 +22,7 @@ import startup.backend.meetinglanding.repository.UserRepository;
 
 @Component
 @RequiredArgsConstructor
-public class JwtTokenUtil {
+public class    JwtTokenUtil {
 
     private final UserRepository userRepository;
     private SecretKey secretKey;

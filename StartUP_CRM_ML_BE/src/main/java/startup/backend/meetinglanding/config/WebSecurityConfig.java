@@ -50,6 +50,7 @@ public class WebSecurityConfig {
                                 "/api/v1/users/reset-password",
                                 "/api/attachments/download/**" ).permitAll()
                         .requestMatchers("/api/v1/users/**", "/api/checkout/**").hasAnyRole("USER", "ADMIN", "INSTRUCTOR")
+                        .requestMatchers("/ws/**").permitAll()
                         .anyRequest().authenticated())
                
                 .userDetailsService(customUserDetailsService)

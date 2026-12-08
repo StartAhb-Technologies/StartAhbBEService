@@ -17,6 +17,9 @@ public class CustomUserDetails implements UserDetails {
     private final Long id;
     private final String username;
     private final String password;
+
+    @Getter
+    private final String email;
     private final Collection<? extends GrantedAuthority> authorities;
 
     /**
@@ -35,6 +38,7 @@ public class CustomUserDetails implements UserDetails {
         this.id = user.getId();
         this.username = user.getUsername();
         this.password = user.getPassword();
+        this.email = user.getEmail();
         this.roles = user.getRoles();
         this.authorities = user.getRoles().stream()
                 .map(role -> new SimpleGrantedAuthority(role.getName().name()))

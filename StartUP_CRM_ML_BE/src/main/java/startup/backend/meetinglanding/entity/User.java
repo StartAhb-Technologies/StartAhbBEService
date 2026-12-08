@@ -30,7 +30,7 @@ import startup.backend.meetinglanding.enums.Status;
 import startup.backend.meetinglanding.util.Utility;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users", catalog = "startup_crm")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
