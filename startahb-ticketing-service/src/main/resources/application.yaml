@@ -8,17 +8,24 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/ticketing_db
     username: root
-    password: ${DB_PASSWORD}
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: false
+    defer-datasource-initialization: true
     open-in-view: false
     properties:
       hibernate:
         default_schema: startup_crm_db  # just to refer for native quries
+  sql:
+    init:
+      mode: always
+  kafka:
+    bootstrap-servers: localhost:9092
+
 
 
   servlet:
@@ -26,17 +33,17 @@ spring:
      max-file-size: 50MB
      max-request-size: 50MB
 
-  mail:
-    host: smtp.gmail.com
-    port: 587
-    username: "anandshaha8825@gmail.com"
-    password: "ndawiqfquciifcqv"
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
+#  mail:
+#    host: smtp.gmail.com
+#    port: 587
+#    username: "hajirah486@gmail.com"
+#    password: ymze harh nfjp sscs
+#    properties:
+#      mail:
+#        smtp:
+#          auth: true
+#          starttls:
+#            enable: true
 
 eureka:
   client:
@@ -51,16 +58,13 @@ logging:
     org.springframework.security: WARN
 
 
-
-
-
 #  security:
 #    oauth2:
 #      client:
 #        registration:
 #          google:
-#            client-id: "282387866257-nkoqplsvhptndjn1e8spi3aaio7vkr3g.apps.googleusercontent.com"
-#            client-secret: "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"
+#            client-id: ${GOOGLE_CLIENT_ID}
+#            client-secret: ${GOOGLE_CLIENT_SECRET}
 #            scope: profile, email
 #            redirect-uri: http://localhost:8080/login/oauth2/code/google
 #            authorization-grant-type: authorization_code
@@ -89,7 +93,10 @@ logging:
 
 
 jwt:
-  secretKey: Fq1WjepyGqRP09ydUoNH5y0sorKb2NGIKGgUStzReos=
+  secretKey: HPS8DDKJmAZsf6q8lKPUT78CMBBiRl8xgHWUABbcDyQ=
   expirationMs: 3600000  # Token expiration in milliseconds (1 hour)
   refreshExpirationMs: 86400000  # Refresh token expiration (24 hours)
 
+app:
+  notifications:
+    enabled: true
