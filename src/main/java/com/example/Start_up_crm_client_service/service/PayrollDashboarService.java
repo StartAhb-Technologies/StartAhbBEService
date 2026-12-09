@@ -18,19 +18,25 @@ public class PayrollDashboarService
 
     public PayrollDashboardResponse payrollDashboarService()
     {
-        EmployeeCompensationResponse compensation= employeeCompensationServiceservice.getCurrentEmployeeCompensation();
-        List<PayslipArchiveResponse>  payslips= payslipArchiveServiceservice.getLast12Months();
-//        StatutoryAndBankDetailsRes statutoryAndBankDetails= statutoryAndBankDetailsServiceservice.getStatutoryAndBankDetails();
-        TaxInvestmentSummaryResponse taxInvestmentSummary= taxInvestmentSummaryServiceservice.getTaxInvestmentSummary();
+        EmployeeCompensationResponse compensation = null;
+        try {
+            compensation = employeeCompensationServiceservice.getCurrentEmployeeCompensation();
+        } catch (RuntimeException ignored) {
+            // Return empty section instead of failing the whole dashboard when compensation is not configured yet
+        }
 
+        List<PayslipArchiveResponse> payslips = payslipArchiveServiceservice.getLast12Months();
 
-
-
+        TaxInvestmentSummaryResponse taxInvestmentSummary = null;
+        try {
+            taxInvestmentSummary = taxInvestmentSummaryServiceservice.getTaxInvestmentSummary();
+        } catch (RuntimeException ignored) {
+            // Return empty section instead of failing the whole dashboard when tax summary is not configured yet
+        }
 
         return PayrollDashboardResponse.builder()
                 .compensation(compensation)
                 .payslips(payslips)
-//                .statutoryAndBankDetails(statutoryAndBankDetails)
                 .taxInvestmentSummary(taxInvestmentSummary)
                 .build();
     }

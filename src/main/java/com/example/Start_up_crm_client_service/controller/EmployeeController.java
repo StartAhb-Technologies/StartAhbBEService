@@ -27,7 +27,7 @@ public class EmployeeController {
 
     // ── CREATE EMPLOYEE ─────────────────────────
     @PostMapping(value = "/add", consumes = {"multipart/form-data"})
-    @PreAuthorize("hasAuthority('ROLE_USER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ORG')")
     public ResponseEntity<EmployeeResponse> addEmployee(
             @ModelAttribute AddEmployeeRequest request,
             Authentication authentication) {
@@ -45,7 +45,7 @@ public class EmployeeController {
 
     // ── GET ALL ─────────────────────────
     @GetMapping("/all")
-    @PreAuthorize("hasAuthority('ROLE_USER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ORG')")
     public ResponseEntity<List<EmployeeResponse>> getAll(Authentication authentication) {
 
         Map<String, String> hrData = fetchHrData(authentication);
@@ -60,7 +60,7 @@ public class EmployeeController {
 
     // ── GET BY ID ─────────────────────────
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_USER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ORG')")
     public ResponseEntity<EmployeeResponse> getById(
             @PathVariable Long id,
             Authentication authentication) {
@@ -77,7 +77,7 @@ public class EmployeeController {
 
     // ── UPDATE ─────────────────────────
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_USER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ORG')")
     public ResponseEntity<EmployeeResponse> update(
             @PathVariable Long id,
             @RequestBody AddEmployeeRequest request,
@@ -96,7 +96,7 @@ public class EmployeeController {
 
     // ── DELETE ─────────────────────────
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_USER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ORG')")
     public ResponseEntity<String> delete(
             @PathVariable Long id,
             Authentication authentication) {

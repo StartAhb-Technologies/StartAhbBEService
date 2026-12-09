@@ -9,7 +9,9 @@ import com.example.Start_up_crm_client_service.entity.SocialProfile;
 import com.example.Start_up_crm_client_service.repository.HobbiesRepository;
 import com.example.Start_up_crm_client_service.repository.SocialProfileRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,7 +31,8 @@ public class SocialProfileServiceImpl implements SocialProfileService {
         return converttoResponse(create);
     }
     public SocialProfileResponse getAbout(Long userId){
-        return converttoResponse(repository.findByUserId(userId).orElseThrow(()-> new RuntimeException("Social Profile cant be found for the user")));
+        return converttoResponse(repository.findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Social Profile not found for user")));
     }
     public SocialProfileResponse updateAbout(Long id , SocialProfileRequest request){
         SocialProfile update = repository.findById(id).orElseThrow(()-> new RuntimeException("Social Profile cant be found for the user"));

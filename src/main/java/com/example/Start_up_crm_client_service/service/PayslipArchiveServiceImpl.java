@@ -7,8 +7,10 @@ import com.example.Start_up_crm_client_service.repository.PayslipArchiveReposito
 import com.example.Start_up_crm_client_service.security.JwtPrincipal;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.awt.print.Pageable;
 import java.time.LocalDateTime;
@@ -54,7 +56,8 @@ public class PayslipArchiveServiceImpl implements  PayslipArchiveService
     @Override
     public PayslipArchiveResponse getPayslip() {
         Long id = getCurrentUserId();
-        PayslipArchive  payslip =   repository.findById(id).orElseThrow(()->new RuntimeException("Payslip not found"));
+        PayslipArchive payslip = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payslip not found"));
         return mapToResponse(payslip);
     }
 

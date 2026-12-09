@@ -10,31 +10,28 @@ import com.example.Start_up_crm_client_service.security.JwtPrincipal;
 import lombok.AllArgsConstructor;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.springframework.boot.context.config.ConfigDataResourceNotFoundException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @AllArgsConstructor
-public class EmployeeCompensationServiceImpl implements  EmployeeCompensationService
-{
-    private EmployeeCompensationRepository repo;
+public class EmployeeCompensationServiceImpl implements EmployeeCompensationService {
+        private EmployeeCompensationRepository repo;
 
+        // gives the object of valid user
 
-    //gives the object of valid user
+        private Long getCurrentUserId() {
 
+                JwtPrincipal principal = (JwtPrincipal) SecurityContextHolder
+                                .getContext()
+                                .getAuthentication()
+                                .getPrincipal();
 
-    private Long getCurrentUserId()
-    {
+                return principal.getId();
 
-        JwtPrincipal principal = (JwtPrincipal) SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getPrincipal();
-
-        return principal.getId();
-
-    }
-
+        }
 
     @Override
     public EmployeeCompensationResponse getCurrentEmployeeCompensation() {
@@ -46,27 +43,24 @@ public class EmployeeCompensationServiceImpl implements  EmployeeCompensationSer
         EmployeeCompensation compensation =
                 repo.findByEmployeeId(employeeId)
                         .orElseThrow(() ->
-                                new RuntimeException(
-
-                                        "Compensation details not found for employee: "
-                                                + employeeId
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Compensation details not found for employee: " + employeeId
                                 ));
 
 
         return mapToResponse(compensation);
     }
 
-    private EmployeeCompensationResponse mapToResponse(
-            EmployeeCompensation compensation) {
+        private EmployeeCompensationResponse mapToResponse(
+                        EmployeeCompensation compensation) {
 
-
-
-        return EmployeeCompensationResponse.builder()
-                .employeeId(compensation.getEmployeeId())
-                .annualCtc(compensation.getAnnualCtc())
-                .currentMonthlyGross(compensation.getMonthlyGross())
-                .currentMonthlyNetPay(compensation.getMonthlyNet())
-                .nextPayday(compensation.getNextPayday())
-                .build();
-    }
+                return EmployeeCompensationResponse.builder()
+                                .employeeId(compensation.getEmployeeId())
+                                .annualCtc(compensation.getAnnualCtc())
+                                .currentMonthlyGross(compensation.getMonthlyGross())
+                                .currentMonthlyNetPay(compensation.getMonthlyNet())
+                                .nextPayday(compensation.getNextPayday())
+                                .build();
+        }
 }

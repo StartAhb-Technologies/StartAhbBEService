@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.example.Start_up_crm_client_service.repository.UserDocumentsRepository;
 
 import java.io.IOException;
@@ -37,7 +39,7 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
 
         UserPersonal personal = userPersonalRepository
                 .findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Personal information not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Personal information not found"));
 
         UserAddress address = userAddressRepository
                 .findByUserId(userId)
@@ -79,7 +81,7 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
 
         UserPersonal personal = userPersonalRepository
                 .findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Personal information not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Personal information not found"));
 
         personal.setFirstName(request.getFirstName());
         personal.setLastName(request.getLastName());
@@ -186,7 +188,7 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
         return userDocumentsRepository
                 .findByUserId(userId)
                 .orElseThrow(() ->
-                        new RuntimeException("Documents not found"));
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Documents not found"));
     }
 
     @Override
@@ -235,7 +237,8 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
         userDocumentsRepository.save(documents);
     }
     public String getPanNumber(Long userId){
-        UserPersonal response = userPersonalRepository.findByUserId(userId).orElseThrow(()-> new RuntimeException("No panNumber Found"));
+        UserPersonal response = userPersonalRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No panNumber Found"));
         return response.getPanNumber();
     }
 }

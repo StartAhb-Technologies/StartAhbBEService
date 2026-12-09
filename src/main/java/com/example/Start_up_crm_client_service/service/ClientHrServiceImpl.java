@@ -6,6 +6,7 @@ import com.example.Start_up_crm_client_service.repository.ClientHrRepository;
 import com.example.Start_up_crm_client_service.repository.ClientRepository;
 //import com.example.Start_up_crm_client_service.producer.NotificationProducer;
 import com.example.Start_up_crm_client_service.dto.NotificationEvent;
+import feign.FeignException;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -94,20 +95,30 @@ public class ClientHrServiceImpl implements ClientHrService {
 
     @Override
     public OtpResponse sendOtp(SendOtpRequest request) {
+        if (request == null || request.getEmail() == null || request.getEmail().isBlank()) {
+            return new OtpResponse(false, "Email not found");
+        }
+
+        String email = request.getEmail().trim();
 
         // Check whether the email exists in the users table
-        UserDto user = authServiceClient.getUserByEmail(request.getEmail());
+        UserDto user;
+        try {
+            user = authServiceClient.getUserByEmail(email);
+        } catch (FeignException.BadRequest | FeignException.NotFound e) {
+            return new OtpResponse(false, "Email not found");
+        }
 
         if (user == null || user.getEmail() == null || user.getEmail().isBlank()) {
             return new OtpResponse(false, "Email not found");
         }
 
         // Generate OTP
-        String otp = otpService.generateOtp(request.getEmail());
+        String otp = otpService.generateOtp(email);
 
         // Build email event
         NotificationEvent event = new NotificationEvent(
-                request.getEmail(),
+                email,
                 "HR Portal OTP Verification",
                 "Dear User,\n\n" +
                         "Your OTP is: " + otp +
@@ -123,10 +134,13 @@ public class ClientHrServiceImpl implements ClientHrService {
 
     @Override
     public OtpResponse verifyOtp(VerifyOtpRequest request) {
+        if (request == null || request.getEmail() == null || request.getOtp() == null) {
+            return new OtpResponse(false, "Invalid or Expired OTP");
+        }
 
         boolean valid = otpService.verifyOtp(
-                request.getEmail(),
-                request.getOtp()
+                request.getEmail().trim(),
+                request.getOtp().trim()
         );
 
         if (!valid) {

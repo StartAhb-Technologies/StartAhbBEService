@@ -5,7 +5,9 @@ import com.example.Start_up_crm_client_service.dto.BasicInformationResponse;
 import com.example.Start_up_crm_client_service.entity.BasicInformation;
 import com.example.Start_up_crm_client_service.repository.BasicInformationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -90,7 +92,7 @@ public class BasicInformationServiceImpl
                 repository
                         .findById(userId)
                         .orElseThrow(() ->
-                                new RuntimeException("Employee not found"));
+                                new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
 
         return mapToResponse(employee);
 

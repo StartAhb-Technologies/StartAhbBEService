@@ -105,11 +105,14 @@ public class ProfessionalInformationServiceImpl implements ProfessionalInformati
     public TotalExperienceResponse getTotalExperience(){
         Long userId = getCurrentUserId();
         List<WorkExperience> req = workExperienceRepository.findByEmployeeId(userId);
+        TotalExperienceResponse total = new TotalExperienceResponse();
+        total.setEmployeeId(userId);
         if (req.isEmpty()){
-            throw new RuntimeException("Employee cant be fetched");
+            total.setMonths(0);
+            total.setYears(0);
+            return total;
         }
         WorkExperience workExperience = req.get(0);
-        TotalExperienceResponse total = new TotalExperienceResponse();
         total.setEmployeeId(workExperience.getEmployeeId());
         total.setMonths(workExperience.getTotalMonths());
         total.setYears(workExperience.getTotalYears());
