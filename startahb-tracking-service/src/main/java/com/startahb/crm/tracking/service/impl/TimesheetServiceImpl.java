@@ -60,10 +60,7 @@ public class TimesheetServiceImpl implements TimesheetService {
     @Override
     @Transactional
     public ApiResponse<Void> logTimeSheet(TimesheetRequest req, Long userId) {
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String token = (String) authentication.getCredentials();
-        String userName = util.getUsername(token);
+        String userName = fetchFullName(userId, "Employee #" + userId);
 
         LocalDate start = req.getStartDate();
         LocalDate end = req.getEndDate();
@@ -309,15 +306,9 @@ public class TimesheetServiceImpl implements TimesheetService {
     private TimesheetHistoryResponse mapToHistory(Timesheet t) {
         String empName = t.getEmployeeName();
         // Smart Fallback for existing DB rows where employeeName was null:
-        if (empName == null && t.getUserId() != null) {
-            try {
-                Map<String, Object> user = authClient.getUserById(t.getUserId());
-                if (user != null) {
-                    empName = (String) user.getOrDefault("username", user.get("email"));
-                }
-            } catch (Exception e) {
-                empName = "Employee #" + t.getUserId();
-            }
+        // Fix existing DB rows where employeeName is null, blank, or stored as an email
+        if (empName == null || empName.isBlank() || empName.contains("@") || empName.startsWith("Employee #")) {
+            empName = fetchFullName(t.getUserId(), "Employee #" + t.getUserId());
         }
 
         return TimesheetHistoryResponse.builder()
@@ -337,7 +328,35 @@ public class TimesheetServiceImpl implements TimesheetService {
     // ========================================================
     // EMAIL FEIGN CLIENT HELPER METHOD
     // ========================================================
+    private String fetchFullName(Long userId, String fallback) {
+        if (userId == null) return fallback;
+        try {
+            Map<String, Object> response = authClient.getUserById(userId);
+            if (response == null) return fallback;
 
+            // Unwrap ApiResponse { "data": { ... } }
+            Map<String, Object> user = response;
+            if (response.get("data") instanceof Map<?, ?> dataMap) {
+                user = (Map<String, Object>) dataMap;
+            }
+
+            String first = user.get("firstName") != null ? user.get("firstName").toString().trim() : "";
+            String last = user.get("lastName") != null ? user.get("lastName").toString().trim() : "";
+            String fullName = (first + " " + last).trim();
+            if (!fullName.isEmpty()) {
+                return fullName;
+            }
+
+            // Fallback to username/name if firstName & lastName are blank
+            Object username = user.get("username");
+            if (username != null && !username.toString().isBlank() && !username.toString().contains("@")) {
+                return username.toString().trim();
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to fetch employee name for userId " + userId + ": " + e.getMessage());
+        }
+        return fallback;
+    }
     private void sendSubmitEmail(Timesheet ts, LocalDate start, LocalDate end) {
         try {
             // Retrieve employee details dynamically via FeignClient
