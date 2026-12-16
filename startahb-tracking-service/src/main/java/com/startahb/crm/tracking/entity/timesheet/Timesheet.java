@@ -12,15 +12,6 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name="timesheet")
-
-//@Table(
-//        name = "timesheet",
-//        uniqueConstraints = @UniqueConstraint(
-//                name = "uk_timesheet_user_period",
-//                columnNames = {"user_id", "start_date", "end_date"}
-//        )
-//)
-
 @Data
 @Builder
 @NoArgsConstructor
