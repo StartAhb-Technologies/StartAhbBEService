@@ -1,8 +1,4 @@
 package com.startahb.crm.tracking.service.impl;
-
-
-
-
 import com.startahb.crm.tracking.client.AuthClient;
 import com.startahb.crm.tracking.dto.NotificationEvent;
 import com.startahb.crm.tracking.dto.request.TimesheetEntryRequest;
@@ -117,20 +113,11 @@ public class TimesheetServiceImpl implements TimesheetService {
                         "Cannot log more than 24 hours on " + e.getWorkDate(), 400);
             }
         }
-
-//        if (timesheetRepository.existsByUserIdAndStartDate(userId, start)) {
-//            return ApiResponse.failure("Timesheet already exists for this period", 409);
-//        }
-
-        // <-- CHANGE 1: Sirf PENDING ya APPROVED hone par hi 409 block hoga; REJECTED par resubmit allow hai
+        //change-1
         if (timesheetRepository.existsByUserIdAndStartDateAndStatusIn(
                 userId, start, List.of(TimesheetStatus.PENDING, TimesheetStatus.APPROVED))) {
             return ApiResponse.failure("Timesheet already exists for this period", 409);
         }
-
-//        Timesheet existing =
-//                timesheetRepository.findByUserIdAndStartDateAndEndDate(
-//                        userId, start, end);
 
         List<TimesheetEntry> entries = req.getEntries().stream()
                 .map(e -> TimesheetEntry.builder()
@@ -139,60 +126,9 @@ public class TimesheetServiceImpl implements TimesheetService {
                         .userId(userId)
                         .build())
                 .toList();
-
-//        try {
-//            Timesheet ts;
-//
-//            if (existing != null) {
-//                existing.setEmployeeName(userName);
-//                existing.setProjectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId());
-//                existing.setJob(req.getJob());
-//                existing.setProjectId(req.getProjectId());
-//                existing.setTotalHours(
-//                        req.getEntries().stream()
-//                                .mapToDouble(TimesheetEntryRequest::getHoursWorked)
-//                                .sum());
-//                existing.setTimesheetType(req.getTimesheetType());
-//                existing.setStatus(TimesheetStatus.PENDING);
-//                existing.setEditable(false);
-//
-//                ts = timesheetRepository.save(existing);
-//
-//                timesheetEntryRepository.deleteByTimesheetId(ts.getId());
-////                timesheetEntryRepository.flush();
-//            } else {
-//                ts = Timesheet.builder()
-//                        .userId(userId)
-//                        .employeeName(userName)
-//                        .projectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId())
-//                        .startDate(start)
-//                        .endDate(end)
-//                        .timesheetType(req.getTimesheetType())
-//                        .job(req.getJob())
-//                        .projectId(req.getProjectId())
-//                        .totalHours(
-//                                req.getEntries().stream()
-//                                        .mapToDouble(TimesheetEntryRequest::getHoursWorked)
-//                                        .sum())
-//                        .status(TimesheetStatus.PENDING)
-//                        .editable(false)
-//                        .build();
-//
-//                ts = timesheetRepository.save(ts);
-//            }
-//
-//            for (TimesheetEntry entry : entries) {
-//                entry.setTimesheet(ts);
-//            }
-//            timesheetEntryRepository.saveAll(entries);
-//
-//            //Trigger submit email Notification
-//            sendSubmitEmail(ts , start , end);
         try{
-
-
             // <-- CHANGE 2: Removed the `if (existing != null)` block that used to overwrite the old REJECTED row
-// Now every resubmit always creates a NEW PENDING row, and the old REJECTED row is preserved
+            // Now every resubmit always creates a NEW PENDING row, and the old REJECTED row is preserved
             Timesheet ts = Timesheet.builder()
                     .userId(userId)
                     .employeeName(userName)
@@ -235,11 +171,6 @@ public class TimesheetServiceImpl implements TimesheetService {
                 "Timesheet raised successfully", null, 200);
     }
 
-//    @Override
-//    public ApiResponse<Void> logTimeSheet(TimesheetRequest request, Long userId) {
-//        return null;
-//    }
-
     // =========================
     // READ TIMESHEET
     // =========================
@@ -250,8 +181,6 @@ public class TimesheetServiceImpl implements TimesheetService {
             LocalDate startDate,
             LocalDate endDate
     ) {
-        // Your existing logic 그대로 유지
-        // (no change needed)
         return null; // keep your existing method body here
     }
 
