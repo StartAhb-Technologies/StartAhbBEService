@@ -37,9 +37,7 @@ public class StartAhbAttendanceConfig {
         return http.build();
     }
 
-
-    // here new changes
-    // 2) Class ke andar filterChain(...) ke neeche yeh method add karein:
+    
     @Bean
     public RequestInterceptor feignAuthInterceptor() {
         return template -> {
