@@ -13,8 +13,7 @@ import java.util.List;
 
 @Repository
 public interface TimesheetEntryRepository extends JpaRepository<TimesheetEntry,Long> {
-
-
+    
     @Query(value="select t.work_date,t.hours_worked from timesheet_entries t where t.user_id=:userId "
             +"AND t.work_date BETWEEN :startDate AND :endDate" ,nativeQuery = true)
     List<Object[]> getTimesheetEntries(@Param("userId") Long userId, @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
@@ -22,29 +21,15 @@ public interface TimesheetEntryRepository extends JpaRepository<TimesheetEntry,L
     // Optional helper - find by timesheet id
     List<TimesheetEntry> findByTimesheetId(Long timesheetId);
 
-
-
-//    // Sum of hours for a user on a specific date
-//    @Query(value = "select sum(t.hours_worked) from timesheet_entries t where t.user_id = :userId and t.work_date = :date", nativeQuery = true)
-//    Double getTotalHoursForUserOnDate(@Param("userId") Long userId, @Param("date") LocalDate date);
-//    // Delete entries for a timesheet (JPQL)
-//
-
-
     // Sum of hours for a user on a specific date (ignore REJECTED timesheets)
     @Query(value = "select sum(te.hours_worked) from timesheet_entries te " +
             "join timesheet ts on ts.id = te.timesheet_id " +
             "where te.user_id = :userId and te.work_date = :date and ts.status <> 'REJECTED'", nativeQuery = true)
     Double getTotalHoursForUserOnDate(@Param("userId") Long userId, @Param("date") LocalDate date);
 
-
-
     @Modifying
     @Transactional
     @Query("DELETE FROM TimesheetEntry te WHERE te.timesheet.id = :tsId")
     void deleteByTimesheetId(@Param("tsId") Long tsId);
-
-
-
 
 }
