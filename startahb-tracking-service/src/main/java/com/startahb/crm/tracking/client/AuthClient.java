@@ -9,7 +9,8 @@ import java.util.Map;
 @FeignClient(name = "startup-authentication-service")
 public interface AuthClient {
 
-    @GetMapping("/user/{id}")
+    //there was wrong url present here
+    @GetMapping("/api/v1/users/{id}")
     Map<String, Object> getUserById(@PathVariable("id") Long id);
 
     @GetMapping("/managers")

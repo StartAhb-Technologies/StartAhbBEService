@@ -28,13 +28,23 @@ public class TimesheetController {
         this.jwtTokenUtil = jwtTokenUtil;
     }
 
+//    @PostMapping(path = "/log")
+//    public ResponseEntity<ApiResponse<Void>> fillTimesheetEntry(
+//            @RequestBody TimesheetRequest timesheetRequest) {
+//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//        Long userId = jwtTokenUtil.getUserIdFromToken((String) auth.getCredentials());
+//        return ResponseEntity.status(HttpStatus.CREATED)
+//                .body(timesheetServiceImpl.logTimeSheet(timesheetRequest, userId));
+//    }
+
     @PostMapping(path = "/log")
     public ResponseEntity<ApiResponse<Void>> fillTimesheetEntry(
             @RequestBody TimesheetRequest timesheetRequest) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Long userId = jwtTokenUtil.getUserIdFromToken((String) auth.getCredentials());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(timesheetServiceImpl.logTimeSheet(timesheetRequest, userId));
+        ApiResponse<Void> res = timesheetServiceImpl.logTimeSheet(timesheetRequest, userId);
+        HttpStatus status = res.isSuccess() ? HttpStatus.CREATED : HttpStatus.valueOf(res.getStatusCode());
+        return ResponseEntity.status(status).body(res);
     }
 
     @GetMapping("/view")

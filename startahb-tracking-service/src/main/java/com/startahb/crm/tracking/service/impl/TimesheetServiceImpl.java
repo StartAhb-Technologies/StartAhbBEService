@@ -25,6 +25,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import java.time.DayOfWeek;
@@ -116,13 +118,19 @@ public class TimesheetServiceImpl implements TimesheetService {
             }
         }
 
-        if (timesheetRepository.existsByUserIdAndStartDate(userId, start)) {
+//        if (timesheetRepository.existsByUserIdAndStartDate(userId, start)) {
+//            return ApiResponse.failure("Timesheet already exists for this period", 409);
+//        }
+
+        // <-- CHANGE 1: Sirf PENDING ya APPROVED hone par hi 409 block hoga; REJECTED par resubmit allow hai
+        if (timesheetRepository.existsByUserIdAndStartDateAndStatusIn(
+                userId, start, List.of(TimesheetStatus.PENDING, TimesheetStatus.APPROVED))) {
             return ApiResponse.failure("Timesheet already exists for this period", 409);
         }
 
-        Timesheet existing =
-                timesheetRepository.findByUserIdAndStartDateAndEndDate(
-                        userId, start, end);
+//        Timesheet existing =
+//                timesheetRepository.findByUserIdAndStartDateAndEndDate(
+//                        userId, start, end);
 
         List<TimesheetEntry> entries = req.getEntries().stream()
                 .map(e -> TimesheetEntry.builder()
@@ -132,46 +140,77 @@ public class TimesheetServiceImpl implements TimesheetService {
                         .build())
                 .toList();
 
-        try {
-            Timesheet ts;
+//        try {
+//            Timesheet ts;
+//
+//            if (existing != null) {
+//                existing.setEmployeeName(userName);
+//                existing.setProjectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId());
+//                existing.setJob(req.getJob());
+//                existing.setProjectId(req.getProjectId());
+//                existing.setTotalHours(
+//                        req.getEntries().stream()
+//                                .mapToDouble(TimesheetEntryRequest::getHoursWorked)
+//                                .sum());
+//                existing.setTimesheetType(req.getTimesheetType());
+//                existing.setStatus(TimesheetStatus.PENDING);
+//                existing.setEditable(false);
+//
+//                ts = timesheetRepository.save(existing);
+//
+//                timesheetEntryRepository.deleteByTimesheetId(ts.getId());
+////                timesheetEntryRepository.flush();
+//            } else {
+//                ts = Timesheet.builder()
+//                        .userId(userId)
+//                        .employeeName(userName)
+//                        .projectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId())
+//                        .startDate(start)
+//                        .endDate(end)
+//                        .timesheetType(req.getTimesheetType())
+//                        .job(req.getJob())
+//                        .projectId(req.getProjectId())
+//                        .totalHours(
+//                                req.getEntries().stream()
+//                                        .mapToDouble(TimesheetEntryRequest::getHoursWorked)
+//                                        .sum())
+//                        .status(TimesheetStatus.PENDING)
+//                        .editable(false)
+//                        .build();
+//
+//                ts = timesheetRepository.save(ts);
+//            }
+//
+//            for (TimesheetEntry entry : entries) {
+//                entry.setTimesheet(ts);
+//            }
+//            timesheetEntryRepository.saveAll(entries);
+//
+//            //Trigger submit email Notification
+//            sendSubmitEmail(ts , start , end);
+        try{
 
-            if (existing != null) {
-                existing.setEmployeeName(userName);
-                existing.setProjectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId());
-                existing.setJob(req.getJob());
-                existing.setProjectId(req.getProjectId());
-                existing.setTotalHours(
-                        req.getEntries().stream()
-                                .mapToDouble(TimesheetEntryRequest::getHoursWorked)
-                                .sum());
-                existing.setTimesheetType(req.getTimesheetType());
-                existing.setStatus(TimesheetStatus.PENDING);
-                existing.setEditable(false);
 
-                ts = timesheetRepository.save(existing);
+            // <-- CHANGE 2: Removed the `if (existing != null)` block that used to overwrite the old REJECTED row
+// Now every resubmit always creates a NEW PENDING row, and the old REJECTED row is preserved
+            Timesheet ts = Timesheet.builder()
+                    .userId(userId)
+                    .employeeName(userName)
+                    .projectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId())
+                    .startDate(start)
+                    .endDate(end)
+                    .timesheetType(req.getTimesheetType())
+                    .job(req.getJob())
+                    .projectId(req.getProjectId())
+                    .totalHours(
+                            req.getEntries().stream()
+                                    .mapToDouble(TimesheetEntryRequest::getHoursWorked)
+                                    .sum())
+                    .status(TimesheetStatus.PENDING)
+                    .editable(false)
+                    .build();
 
-                timesheetEntryRepository.deleteByTimesheetId(ts.getId());
-                timesheetEntryRepository.flush();
-            } else {
-                ts = Timesheet.builder()
-                        .userId(userId)
-                        .employeeName(userName)
-                        .projectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId())
-                        .startDate(start)
-                        .endDate(end)
-                        .timesheetType(req.getTimesheetType())
-                        .job(req.getJob())
-                        .projectId(req.getProjectId())
-                        .totalHours(
-                                req.getEntries().stream()
-                                        .mapToDouble(TimesheetEntryRequest::getHoursWorked)
-                                        .sum())
-                        .status(TimesheetStatus.PENDING)
-                        .editable(false)
-                        .build();
-
-                ts = timesheetRepository.save(ts);
-            }
+            ts = timesheetRepository.save(ts);
 
             for (TimesheetEntry entry : entries) {
                 entry.setTimesheet(ts);
@@ -179,7 +218,9 @@ public class TimesheetServiceImpl implements TimesheetService {
             timesheetEntryRepository.saveAll(entries);
 
             //Trigger submit email Notification
-            sendSubmitEmail(ts , start , end);
+            sendSubmitEmail(ts, start, end);
+
+
 
         } catch (DataIntegrityViolationException ex) {
             return ApiResponse.failure(
@@ -284,9 +325,50 @@ public class TimesheetServiceImpl implements TimesheetService {
             return ApiResponse.failure("Rejection reason is mandatory", 404);
         }
 
+        // here I have update user Data
+        String rejectedByName = null;
+
+        try {
+            Map<String, Object> response  = authClient.getUserById(approverUserId);
+            System.out.println("approverUserId = " + approverUserId + ", adminData = " + response);
+
+            // <-- fetch details from the data
+            Map<String, Object> adminData = response;
+            if (response != null && response.get("data") instanceof Map<?, ?> dataMap) {
+                adminData = (Map<String, Object>) dataMap;
+            }
+
+            if (adminData != null) {
+                String first = adminData.get("firstName") != null ? adminData.get("firstName").toString() : "";
+                String last = adminData.get("lastName") != null ? adminData.get("lastName").toString() : "";
+                rejectedByName = (first + " " + last).trim();
+
+                //(Optional safety)
+                if (rejectedByName.isEmpty() && adminData.get("name") != null) {
+                    rejectedByName = adminData.get("name").toString();
+                }
+
+                if (rejectedByName.isEmpty() && adminData.get("username") != null) {
+                    rejectedByName = adminData.get("username").toString();
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to fetch approver details: " + e.getMessage());
+        }
+
+        if (rejectedByName == null || rejectedByName.isEmpty()) {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.getCredentials() instanceof String token) {
+                rejectedByName = util.getUsername(token);
+            }
+        }
+
+
         ts.setStatus(TimesheetStatus.REJECTED);
         ts.setEditable(true);
         ts.setRejectionReason(reason);
+        ts.setRejectedBy(rejectedByName);
+        ts.setRejectedAt(LocalDateTime.now());
         timesheetRepository.save(ts);
 
         // Send email notification via NotificationProducer
@@ -331,6 +413,8 @@ public class TimesheetServiceImpl implements TimesheetService {
                 .timesheetType(t.getTimesheetType())
                 .status(t.getStatus().toString())
                 .rejectionReason(t.getRejectionReason())
+                .rejectedBy(t.getRejectedBy())
+                .rejectedAt(t.getRejectedAt())
                 .build();
     }
 

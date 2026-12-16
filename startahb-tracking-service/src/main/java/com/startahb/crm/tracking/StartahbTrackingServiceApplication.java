@@ -10,6 +10,7 @@ public class StartahbTrackingServiceApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(StartahbTrackingServiceApplication.class, args);
+		System.out.println("Application has been Started.");
 	}
 
 }
