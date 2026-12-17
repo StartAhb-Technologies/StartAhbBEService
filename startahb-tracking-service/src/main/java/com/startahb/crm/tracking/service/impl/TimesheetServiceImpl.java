@@ -2,7 +2,7 @@ package com.startahb.crm.tracking.service.impl;
 
 
 
-
+import com.startahb.crm.tracking.dto.response.TimesheetDetailsResponse;
 import com.startahb.crm.tracking.client.AuthClient;
 import com.startahb.crm.tracking.dto.NotificationEvent;
 import com.startahb.crm.tracking.dto.request.TimesheetEntryRequest;
@@ -128,6 +128,9 @@ public class TimesheetServiceImpl implements TimesheetService {
                 .map(e -> TimesheetEntry.builder()
                         .workDate(e.getWorkDate())
                         .hoursWorked(e.getHoursWorked())
+                        .projectName(e.getProjectName())
+                        .workItem(e.getWorkItem())
+                        .description(e.getTaskDescription())
                         .userId(userId)
                         .build())
                 .toList();
@@ -238,7 +241,49 @@ public class TimesheetServiceImpl implements TimesheetService {
                 200
         );
     }
+    @Transactional
+    public ApiResponse<TimesheetDetailsResponse> getTimesheetDetails(
+            Long timesheetId, Long managerUserId) {
 
+        Timesheet ts = timesheetRepository.findById(timesheetId).orElse(null);
+
+        if (ts == null) {
+            return ApiResponse.failure("Timesheet not found", 404);
+        }
+
+        List<TimesheetEntry> dailyEntries =
+                timesheetEntryRepository.findByTimesheetId(timesheetId);
+
+        List<TimesheetDetailsResponse.DailyEntry> entries =
+                dailyEntries.stream()
+                        .map(entry -> TimesheetDetailsResponse.DailyEntry.builder()
+                                .workDate(entry.getWorkDate())
+                                .hoursWorked(entry.getHoursWorked())
+                                .projectName(entry.getProjectName())
+                                .job(ts.getJob() != null ? ts.getJob().name() : null)
+                                .workItem(entry.getWorkItem())
+                                .description(entry.getDescription())
+                                .build())
+                        .toList();
+
+        TimesheetDetailsResponse details = TimesheetDetailsResponse.builder()
+                .id(ts.getId())
+                .employeeId(ts.getUserId())
+                .employeeName(ts.getEmployeeName())
+                .projectName(ts.getProjectName())
+                .job(ts.getJob() != null ? ts.getJob().toString() : null)
+                .type(ts.getTimesheetType() != null
+                        ? ts.getTimesheetType().toString() : null)
+                .status(ts.getStatus() != null
+                        ? ts.getStatus().toString() : null)
+                .startDate(ts.getStartDate())
+                .endDate(ts.getEndDate())
+                .totalHours(ts.getTotalHours())
+                .entries(entries)
+                .build();
+
+        return ApiResponse.success("Timesheet details fetched", details, 200);
+    }
     // =========================
     // APPROVAL FLOW
     // =========================
