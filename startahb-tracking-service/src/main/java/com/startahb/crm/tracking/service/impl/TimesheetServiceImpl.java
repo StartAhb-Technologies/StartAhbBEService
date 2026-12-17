@@ -1,14 +1,15 @@
 package com.startahb.crm.tracking.service.impl;
 
 
-import com.startahb.crm.tracking.dto.response.TimesheetResponse;
-import com.startahb.crm.tracking.dto.response.TimesheetEntryResponse;
+
+import com.startahb.crm.tracking.dto.response.TimesheetDetailsResponse;
 import com.startahb.crm.tracking.client.AuthClient;
 import com.startahb.crm.tracking.dto.NotificationEvent;
 import com.startahb.crm.tracking.dto.request.TimesheetEntryRequest;
 import com.startahb.crm.tracking.dto.request.TimesheetRequest;
 import com.startahb.crm.tracking.dto.response.ApiResponse;
 import com.startahb.crm.tracking.dto.response.TimesheetHistoryResponse;
+import com.startahb.crm.tracking.dto.response.TimesheetResponse;
 import com.startahb.crm.tracking.entity.timesheet.Timesheet;
 import com.startahb.crm.tracking.entity.timesheet.TimesheetEntry;
 import com.startahb.crm.tracking.entity.timesheet.TimesheetStatus;
@@ -24,11 +25,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import java.time.format.DateTimeFormatter;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
@@ -240,9 +241,8 @@ public class TimesheetServiceImpl implements TimesheetService {
                 200
         );
     }
-
     @Transactional
-    public ApiResponse<TimesheetResponse> getTimesheetDetails(
+    public ApiResponse<TimesheetDetailsResponse> getTimesheetDetails(
             Long timesheetId, Long managerUserId) {
 
         Timesheet ts = timesheetRepository.findById(timesheetId).orElse(null);
@@ -254,33 +254,36 @@ public class TimesheetServiceImpl implements TimesheetService {
         List<TimesheetEntry> dailyEntries =
                 timesheetEntryRepository.findByTimesheetId(timesheetId);
 
-        List<TimesheetEntryResponse> entries = dailyEntries.stream()
-                .map(entry -> TimesheetEntryResponse.builder()
-                        .id(entry.getId())
-                        .workDate(entry.getWorkDate())
-                        .hoursWorked(entry.getHoursWorked())
-                        .taskDescription(entry.getDescription())
-                        .projectName(entry.getProjectName())
-                        .job(ts.getJob() != null ? ts.getJob().name() : null)
-                        .workItem(entry.getWorkItem())
-                        .build())
-                .toList();
+        List<TimesheetDetailsResponse.DailyEntry> entries =
+                dailyEntries.stream()
+                        .map(entry -> TimesheetDetailsResponse.DailyEntry.builder()
+                                .workDate(entry.getWorkDate())
+                                .hoursWorked(entry.getHoursWorked())
+                                .projectName(entry.getProjectName())
+                                .job(ts.getJob() != null ? ts.getJob().name() : null)
+                                .workItem(entry.getWorkItem())
+                                .description(entry.getDescription())
+                                .build())
+                        .toList();
 
-        TimesheetResponse details = TimesheetResponse.builder()
+        TimesheetDetailsResponse details = TimesheetDetailsResponse.builder()
                 .id(ts.getId())
-                .userId(ts.getUserId())
+                .employeeId(ts.getUserId())
+                .employeeName(ts.getEmployeeName())
+                .projectName(ts.getProjectName())
+                .job(ts.getJob() != null ? ts.getJob().toString() : null)
+                .type(ts.getTimesheetType() != null
+                        ? ts.getTimesheetType().toString() : null)
+                .status(ts.getStatus() != null
+                        ? ts.getStatus().toString() : null)
                 .startDate(ts.getStartDate())
                 .endDate(ts.getEndDate())
                 .totalHours(ts.getTotalHours())
-                .status(ts.getStatus() != null
-                        ? ts.getStatus().toString() : null)
-                .rejectionReason(ts.getRejectionReason())
                 .entries(entries)
                 .build();
 
         return ApiResponse.success("Timesheet details fetched", details, 200);
     }
-
     // =========================
     // APPROVAL FLOW
     // =========================
@@ -289,11 +292,6 @@ public class TimesheetServiceImpl implements TimesheetService {
     public ApiResponse<Void> approveTimesheet(Long timesheetId, Long approverUserId) {
         Timesheet ts = timesheetRepository.findById(timesheetId).orElse(null);
         if (ts == null) return ApiResponse.failure("Timesheet not found", 404);
-        if (ts.getStatus() != TimesheetStatus.PENDING) {
-            return ApiResponse.failure(
-                    "Only pending timesheets can be approved", 400
-            );
-        }
 
         ts.setStatus(TimesheetStatus.APPROVED);
         ts.setEditable(false);
@@ -327,13 +325,8 @@ public class TimesheetServiceImpl implements TimesheetService {
         Timesheet ts = timesheetRepository.findById(timesheetId).orElse(null);
         if (ts == null) return ApiResponse.failure("Timesheet not found", 404);
 
-        if(reason == null || reason.isBlank()){
-            return ApiResponse.failure("Rejection reason is mandatory", 400);
-        }
-        if (ts.getStatus() != TimesheetStatus.PENDING) {
-            return ApiResponse.failure(
-                    "Only pending timesheets can be rejected", 400
-            );
+        if(reason == null || reason.isEmpty()){
+            return ApiResponse.failure("Rejection reason is mandatory", 404);
         }
 
         ts.setStatus(TimesheetStatus.REJECTED);

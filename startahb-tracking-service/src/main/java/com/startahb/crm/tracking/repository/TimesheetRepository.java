@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import com.startahb.crm.tracking.entity.timesheet.TimesheetStatus;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -26,5 +27,9 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
     List<Timesheet> findByUserId(Long userId);
 
     boolean existsByUserIdAndStartDate(Long userId, LocalDate start);
+
+    //here added new Methode
+    boolean existsByUserIdAndStartDateAndStatusIn(Long userId, LocalDate start,
+                                                  List<TimesheetStatus> statuses);
 }
 
