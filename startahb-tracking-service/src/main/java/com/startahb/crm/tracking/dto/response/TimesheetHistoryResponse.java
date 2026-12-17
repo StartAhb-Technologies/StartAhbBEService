@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -23,4 +24,6 @@ public class TimesheetHistoryResponse {
     private TimesheetType timesheetType;
     private String status;
     private String rejectionReason;
+    private String rejectedBy;
+    private LocalDateTime rejectedAt;
 }

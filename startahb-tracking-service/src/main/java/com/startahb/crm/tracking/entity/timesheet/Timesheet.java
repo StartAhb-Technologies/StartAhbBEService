@@ -8,15 +8,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
-@Table(
-        name = "timesheet",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_timesheet_user_period",
-                columnNames = {"user_id", "start_date", "end_date"}
-        )
-)
+@Table(name="timesheet")
 @Data
 @Builder
 @NoArgsConstructor
@@ -62,5 +57,11 @@ public class Timesheet {
 
     @Column(name = "rejection_reason")
     private String rejectionReason;
+
+    @Column(name = "rejected_by")
+    private String rejectedBy;
+
+    @Column(name="rejected_at")
+    private LocalDateTime rejectedAt;
 }
 
