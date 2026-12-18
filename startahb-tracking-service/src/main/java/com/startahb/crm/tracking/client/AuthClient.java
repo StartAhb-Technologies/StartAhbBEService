@@ -15,3 +15,6 @@ public interface AuthClient {
     @GetMapping("/api/v1/users/managers")
     List  getManagers();
 }
+    @GetMapping("/managers")
+    List<Map<String, Object>> getManagers();
+}

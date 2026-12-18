@@ -28,13 +28,15 @@ public class TimesheetController {
         this.jwtTokenUtil = jwtTokenUtil;
     }
 
+    
     @PostMapping(path = "/log")
     public ResponseEntity<ApiResponse<Void>> fillTimesheetEntry(
             @RequestBody TimesheetRequest timesheetRequest) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Long userId = jwtTokenUtil.getUserIdFromToken((String) auth.getCredentials());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(timesheetServiceImpl.logTimeSheet(timesheetRequest, userId));
+        ApiResponse<Void> res = timesheetServiceImpl.logTimeSheet(timesheetRequest, userId);
+        HttpStatus status = res.isSuccess() ? HttpStatus.CREATED : HttpStatus.valueOf(res.getStatusCode());
+        return ResponseEntity.status(status).body(res);
     }
 
     @GetMapping("/view")
@@ -56,18 +58,6 @@ public class TimesheetController {
         return ResponseEntity.ok(timesheetServiceImpl.getTimesheetHistory(userId));
     }
 
-//    @GetMapping("/history/all")
-//    public ResponseEntity<ApiResponse<List<TimesheetHistoryResponse>>> getAllTimesheetHistory() {
-//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-//        String token = (String) auth.getCredentials();
-//        if(!jwtTokenUtil.hasAnyRole(token,"ROLE_ADMIN", "ROLE_MGR"))
-//        {
-//            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-//                    .body(ApiResponse.failure("Only Admin/Manager can view all timesheets", 403));
-//        }
-//        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-//                .body(timesheetServiceImpl.getAllTimesheetHistory());
-//    }
 
     @GetMapping("/history/all")
     public ResponseEntity<ApiResponse<List<TimesheetHistoryResponse>>> getAllTimesheetHistory() {
@@ -79,9 +69,27 @@ public class TimesheetController {
                     .body(ApiResponse.failure("Only Admin/Manager can view all timesheets", 403));
         }
 
-        // ✅ CORRECT
         return ResponseEntity.status(HttpStatus.OK)
                 .body(timesheetServiceImpl.getAllTimesheetHistory());
+    }
+    @GetMapping("/{timesheetId}/details")
+    public ResponseEntity<?> getTimesheetDetails(
+            @PathVariable Long timesheetId) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String token = (String) auth.getCredentials();
+
+        if (!jwtTokenUtil.hasAnyRole(token, "ROLE_ADMIN", "ROLE_MGR")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(ApiResponse.failure(
+                            "Only Admin/Manager can view timesheet details", 403));
+        }
+
+        Long userId = jwtTokenUtil.getUserIdFromToken(token);
+
+        return ResponseEntity.ok(
+                timesheetServiceImpl.getTimesheetDetails(timesheetId, userId)
+        );
     }
 
 
