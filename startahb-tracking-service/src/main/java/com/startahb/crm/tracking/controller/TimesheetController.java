@@ -72,6 +72,25 @@ public class TimesheetController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(timesheetServiceImpl.getAllTimesheetHistory());
     }
+    @GetMapping("/{timesheetId}/details")
+    public ResponseEntity<?> getTimesheetDetails(
+            @PathVariable Long timesheetId) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String token = (String) auth.getCredentials();
+
+        if (!jwtTokenUtil.hasAnyRole(token, "ROLE_ADMIN", "ROLE_MGR")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(ApiResponse.failure(
+                            "Only Admin/Manager can view timesheet details", 403));
+        }
+
+        Long userId = jwtTokenUtil.getUserIdFromToken(token);
+
+        return ResponseEntity.ok(
+                timesheetServiceImpl.getTimesheetDetails(timesheetId, userId)
+        );
+    }
 
 
     @PostMapping("/{timesheetId}/approve")

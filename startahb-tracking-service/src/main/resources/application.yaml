@@ -14,9 +14,9 @@ spring:
         spring.json.trusted.packages: "*"
 
   datasource:
-    url: jdbc:mysql://localhost:3306/startup_crm
-    username: root
-    password: Rizwankhan@123#
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -38,9 +38,9 @@ spring:
             enable: true
 
 jwt:
-  secretKey: HPS8DDKJmAZsf6q8lKPUT78CMBBiRl8xgHWUABbcDyQ=
-  expirationMs: 3600000
-  refreshExpirationMs: 86400000
+  secretKey: ${JWT_SECRET}
+  expirationMs: ${JWT_EXPIRATION}
+  refreshExpirationMs: ${JWT_REFRESH_EXPIRATION}
 
 server:
   port: ${SERVER_PORT:8084}
