@@ -175,7 +175,9 @@ public class CheckOutService {
                 userId,
                 status,
                 today.toString(),
-                totalTime
+                totalTime,
+                null,
+                null
         );
     }
 
@@ -258,29 +260,37 @@ public class CheckOutService {
             } else {
                 hours = parseHours(log.getTotalHours());
             }
+
             // Set Status
+            LocalDate logDate = log.getCheckInTime() != null ? log.getCheckInTime().toLocalDate() : null;
+            boolean isToday = logDate != null && logDate.equals(LocalDate.now(ZONE));
+
             String status;
-            if(log.getCheckInTime() != null && log.getCheckOutTime() == null ) {
-                status = "IN_PROGRESS";
-            }
-            else if(hours >= 8.0){
+            if (log.getCheckInTime() != null && log.getCheckOutTime() == null) {
+                status = isToday ? "IN_PROGRESS" : "INCOMPLETE";
+            } else if (hours >= 8.0) {
                 status = "PRESENT";
-            }else if(hours >= 4.0){
+            } else if (hours >= 4.0) {
                 status = "HALF-DAY";
-            }else{
+            } else {
                 status = "ABSENT";
             }
+
+            String checkInStr = log.getCheckInTime() != null ? log.getCheckInTime().toString() : "";
+            String checkOutStr = log.getCheckOutTime() != null ? log.getCheckOutTime().toString() : "";
+
             attendances.add(new AttendanceResponse(
                     log.getId(),
                     String.valueOf(userId),
                     status,                        // Maps to 'attendance_status'
-                    log.getCheckInTime() != null
-                            ? log.getCheckInTime().toLocalDate().toString()
-                            : "",                  // Maps to 'date'
-                    String.valueOf(hours)          // Maps to 'total_hours_time'
+                    logDate != null ? logDate.toString() : "", // Maps to 'date'
+                    String.valueOf(hours),         // Maps to 'total_hours_time'
+                    checkInStr,
+                    checkOutStr
             ));
-        }
-        return attendances;
+            }
+            return attendances;
+
     }
 
     private double parseHours(String totalHours) {
