@@ -16,4 +16,11 @@ public class AttendanceResponse {
     private String checkInTime;
     private String checkOutTime;
 
+    public AttendanceResponse(long id, String userId, String attendance_status, String date, String total_hours_time) {
+        this.id = id;
+        this.userId = userId;
+        this.attendance_status = attendance_status;
+        this.date = date;
+        this.total_hours_time = total_hours_time;
+    }
 }
