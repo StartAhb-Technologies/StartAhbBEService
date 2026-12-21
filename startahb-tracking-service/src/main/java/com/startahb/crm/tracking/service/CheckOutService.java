@@ -263,7 +263,7 @@ public class CheckOutService {
 
             // Set Status
             LocalDate logDate = log.getCheckInTime() != null ? log.getCheckInTime().toLocalDate() : null;
-            boolean isToday = logDate != null && logDate.equals(LocalDate.now());
+            boolean isToday = logDate != null && logDate.equals(LocalDate.now(ZONE));
 
             String status;
             if (log.getCheckInTime() != null && log.getCheckOutTime() == null) {
