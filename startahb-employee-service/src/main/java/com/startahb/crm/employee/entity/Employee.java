@@ -33,4 +33,15 @@ public class Employee {
     private String organizationId;
     private String domainMail;
 
+    // EMPDIR-102 additional profile fields
+    private String department;
+    private String joiningDate;
+    private String accountStatus;
+    private Double annualCtc;
+    private String panNumber;
+    private String workLocation;
+    private Long managerId;
+    private String managerName;
+    private String role;
+
 }
