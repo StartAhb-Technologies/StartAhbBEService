@@ -7,8 +7,8 @@ import java.util.Optional;
 
 
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
-
-    //    to get companyname & name of employee
     Optional<Employee> findByEmail(String email);
+    boolean existsByUserId(Long userId);
+    boolean existsByEmployeeId(String employeeId);
 }
 
