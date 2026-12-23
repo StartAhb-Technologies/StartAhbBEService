@@ -2,6 +2,9 @@ package com.startahb.crm.employee.dto.request;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 @Data
 public class EmployeeCreateRequest {
     private Long userId;
@@ -17,9 +20,9 @@ public class EmployeeCreateRequest {
 
     // EMPDIR-102 additional profile fields
     private String department;
-    private String joiningDate;
+    private LocalDate joiningDate;
     private String accountStatus;
-    private Double annualCtc;
+    private BigDecimal annualCtc;
     private String panNumber;
     private String workLocation;
     private Long managerId;

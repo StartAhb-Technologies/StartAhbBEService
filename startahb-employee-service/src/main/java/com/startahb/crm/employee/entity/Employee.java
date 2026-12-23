@@ -6,6 +6,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "employees")
 @Data
@@ -35,9 +38,12 @@ public class Employee {
 
     // EMPDIR-102 additional profile fields
     private String department;
-    private String joiningDate;
+    private LocalDate joiningDate;
     private String accountStatus;
-    private Double annualCtc;
+
+    @Column(precision = 15, scale = 2)
+    private BigDecimal annualCtc;
+
     private String panNumber;
     private String workLocation;
     private Long managerId;
