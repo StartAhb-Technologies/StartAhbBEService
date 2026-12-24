@@ -12,6 +12,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import com.example.Start_up_crm_client_service.entity.Client;
+import com.example.Start_up_crm_client_service.repository.ClientRepository;
+import com.example.Start_up_crm_client_service.feign.AuthServiceClient;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +27,9 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
     private final ClientHrService clientHrService;
+
+    private final AuthServiceClient authServiceClient;
+    private final ClientRepository clientRepository;
 
     // ── CREATE EMPLOYEE ─────────────────────────
     @PostMapping(value = "/add", consumes = {"multipart/form-data"})
@@ -45,19 +51,40 @@ public class EmployeeController {
 
     // ── GET ALL ─────────────────────────
     @GetMapping("/all")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ORG')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ORG', 'ROLE_ADMIN')")
     public ResponseEntity<List<EmployeeResponse>> getAll(Authentication authentication) {
 
-        Map<String, String> hrData = fetchHrData(authentication);
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+
+        Map<String, String> companyData;
+
+        if (isAdmin) {
+            String email = authentication.getPrincipal() instanceof JwtPrincipal jwt
+                    ? jwt.getUsername()
+                    : authentication.getName();
+
+            UserDto user = authServiceClient.getUserByEmail(email);
+
+            Client client = clientRepository.findByClientCode(user.getClientCode())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Client not found for Admin: " + email));
+
+            companyData = Map.of(
+                    "clientCode", client.getClientCode(),
+                    "companyName", client.getCompanyName()
+            );
+        } else {
+            companyData = fetchHrData(authentication);
+        }
 
         return ResponseEntity.ok(
                 employeeService.getByClientCodeAndCompany(
-                        hrData.get("clientCode"),
-                        hrData.get("companyName")
+                        companyData.get("clientCode"),
+                        companyData.get("companyName")
                 )
         );
     }
-
     // ── GET BY ID ─────────────────────────
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ORG')")

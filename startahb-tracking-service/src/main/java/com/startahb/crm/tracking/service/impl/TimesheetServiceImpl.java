@@ -140,6 +140,7 @@ public class TimesheetServiceImpl implements TimesheetService {
                 existing.setProjectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId());
                 existing.setJob(req.getJob());
                 existing.setProjectId(req.getProjectId());
+                existing.setDescription(req.getDescription());
                 existing.setTotalHours(
                         req.getEntries().stream()
                                 .mapToDouble(TimesheetEntryRequest::getHoursWorked)
@@ -162,6 +163,7 @@ public class TimesheetServiceImpl implements TimesheetService {
                         .timesheetType(req.getTimesheetType())
                         .job(req.getJob())
                         .projectId(req.getProjectId())
+                        .description(req.getDescription())
                         .totalHours(
                                 req.getEntries().stream()
                                         .mapToDouble(TimesheetEntryRequest::getHoursWorked)
@@ -169,8 +171,13 @@ public class TimesheetServiceImpl implements TimesheetService {
                         .status(TimesheetStatus.PENDING)
                         .editable(false)
                         .build();
+                System.out.println("Before save: " + ts.getDescription());
 
                 ts = timesheetRepository.save(ts);
+
+                System.out.println("After save: " + ts.getDescription());
+
+
             }
 
             for (TimesheetEntry entry : entries) {

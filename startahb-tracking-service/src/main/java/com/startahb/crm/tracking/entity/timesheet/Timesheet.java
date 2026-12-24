@@ -52,6 +52,9 @@ public class Timesheet {
 
     private String projectId;
 
+    @Column(name = "description",length = 500)
+    private String description;
+
     @Column(name = "is_editable", nullable = false)
     private boolean editable = true;
 
