@@ -27,6 +27,9 @@ public class TimesheetEntry {
     @Column(name = "hours_worked")
     private Double hoursWorked;
 
+    @Column(name = "task_description", length = 500)
+    private String taskDescription;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "timesheet_id")
     private Timesheet timesheet;

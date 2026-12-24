@@ -21,5 +21,14 @@ public class TimesheetResponse {
     private Double totalHours;
     private String status;
     private String rejectionReason;
+
+    private String job;
+    private String workItem;
+    private String timesheetType;
+    private boolean editable;
+    private String projectId;
+    private String projectName;
+    private List<LocalDate> lockedDays;
+
     private List<TimesheetEntryResponse> entries;
 }
