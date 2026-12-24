@@ -17,5 +17,9 @@ public class TimesheetEntryRequest {
 
     private Double hoursWorked;
 
+    private String projectName;
+
+    private String workItem;
+
     private String taskDescription;
 }

@@ -2,7 +2,7 @@ package com.startahb.crm.tracking.service.impl;
 
 
 
-
+import com.startahb.crm.tracking.dto.response.TimesheetDetailsResponse;
 import com.startahb.crm.tracking.client.AuthClient;
 import com.startahb.crm.tracking.dto.NotificationEvent;
 import com.startahb.crm.tracking.dto.request.TimesheetEntryRequest;
@@ -60,10 +60,7 @@ public class TimesheetServiceImpl implements TimesheetService {
     @Override
     @Transactional
     public ApiResponse<Void> logTimeSheet(TimesheetRequest req, Long userId) {
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String token = (String) authentication.getCredentials();
-        String userName = util.getUsername(token);
+        String userName = fetchFullName(userId, "Employee #" + userId);
 
         LocalDate start = req.getStartDate();
         LocalDate end = req.getEndDate();
@@ -128,6 +125,9 @@ public class TimesheetServiceImpl implements TimesheetService {
                 .map(e -> TimesheetEntry.builder()
                         .workDate(e.getWorkDate())
                         .hoursWorked(e.getHoursWorked())
+                        .projectName(e.getProjectName())
+                        .workItem(e.getWorkItem())
+                        .description(e.getTaskDescription())
                         .userId(userId)
                         .build())
                 .toList();
@@ -245,7 +245,49 @@ public class TimesheetServiceImpl implements TimesheetService {
                 200
         );
     }
+    @Transactional
+    public ApiResponse<TimesheetDetailsResponse> getTimesheetDetails(
+            Long timesheetId, Long managerUserId) {
 
+        Timesheet ts = timesheetRepository.findById(timesheetId).orElse(null);
+
+        if (ts == null) {
+            return ApiResponse.failure("Timesheet not found", 404);
+        }
+
+        List<TimesheetEntry> dailyEntries =
+                timesheetEntryRepository.findByTimesheetId(timesheetId);
+
+        List<TimesheetDetailsResponse.DailyEntry> entries =
+                dailyEntries.stream()
+                        .map(entry -> TimesheetDetailsResponse.DailyEntry.builder()
+                                .workDate(entry.getWorkDate())
+                                .hoursWorked(entry.getHoursWorked())
+                                .projectName(entry.getProjectName())
+                                .job(ts.getJob() != null ? ts.getJob().name() : null)
+                                .workItem(entry.getWorkItem())
+                                .description(entry.getDescription())
+                                .build())
+                        .toList();
+
+        TimesheetDetailsResponse details = TimesheetDetailsResponse.builder()
+                .id(ts.getId())
+                .employeeId(ts.getUserId())
+                .employeeName(ts.getEmployeeName())
+                .projectName(ts.getProjectName())
+                .job(ts.getJob() != null ? ts.getJob().toString() : null)
+                .type(ts.getTimesheetType() != null
+                        ? ts.getTimesheetType().toString() : null)
+                .status(ts.getStatus() != null
+                        ? ts.getStatus().toString() : null)
+                .startDate(ts.getStartDate())
+                .endDate(ts.getEndDate())
+                .totalHours(ts.getTotalHours())
+                .entries(entries)
+                .build();
+
+        return ApiResponse.success("Timesheet details fetched", details, 200);
+    }
     // =========================
     // APPROVAL FLOW
     // =========================
@@ -316,15 +358,9 @@ public class TimesheetServiceImpl implements TimesheetService {
     private TimesheetHistoryResponse mapToHistory(Timesheet t) {
         String empName = t.getEmployeeName();
         // Smart Fallback for existing DB rows where employeeName was null:
-        if (empName == null && t.getUserId() != null) {
-            try {
-                Map<String, Object> user = authClient.getUserById(t.getUserId());
-                if (user != null) {
-                    empName = (String) user.getOrDefault("username", user.get("email"));
-                }
-            } catch (Exception e) {
-                empName = "Employee #" + t.getUserId();
-            }
+        // Fix existing DB rows where employeeName is null, blank, or stored as an email
+        if (empName == null || empName.isBlank() || empName.contains("@") || empName.startsWith("Employee #")) {
+            empName = fetchFullName(t.getUserId(), "Employee #" + t.getUserId());
         }
 
         return TimesheetHistoryResponse.builder()
@@ -344,7 +380,35 @@ public class TimesheetServiceImpl implements TimesheetService {
     // ========================================================
     // EMAIL FEIGN CLIENT HELPER METHOD
     // ========================================================
+    private String fetchFullName(Long userId, String fallback) {
+        if (userId == null) return fallback;
+        try {
+            Map<String, Object> response = authClient.getUserById(userId);
+            if (response == null) return fallback;
 
+            // Unwrap ApiResponse { "data": { ... } }
+            Map<String, Object> user = response;
+            if (response.get("data") instanceof Map<?, ?> dataMap) {
+                user = (Map<String, Object>) dataMap;
+            }
+
+            String first = user.get("firstName") != null ? user.get("firstName").toString().trim() : "";
+            String last = user.get("lastName") != null ? user.get("lastName").toString().trim() : "";
+            String fullName = (first + " " + last).trim();
+            if (!fullName.isEmpty()) {
+                return fullName;
+            }
+
+            // Fallback to username/name if firstName & lastName are blank
+            Object username = user.get("username");
+            if (username != null && !username.toString().isBlank() && !username.toString().contains("@")) {
+                return username.toString().trim();
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to fetch employee name for userId " + userId + ": " + e.getMessage());
+        }
+        return fallback;
+    }
     private void sendSubmitEmail(Timesheet ts, LocalDate start, LocalDate end) {
         try {
             // Retrieve employee details dynamically via FeignClient
