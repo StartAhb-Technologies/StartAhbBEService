@@ -1,4 +1,6 @@
 package com.startahb.crm.tracking.service.impl;
+
+import com.startahb.crm.tracking.dto.response.TimesheetDetailsResponse;
 import com.startahb.crm.tracking.client.AuthClient;
 import com.startahb.crm.tracking.dto.NotificationEvent;
 import com.startahb.crm.tracking.dto.request.TimesheetEntryRequest;
@@ -22,8 +24,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import java.time.DayOfWeek;
@@ -36,7 +36,7 @@ public class TimesheetServiceImpl implements TimesheetService {
 
     private final TimesheetEntryRepository timesheetEntryRepository;
     private final TimesheetRepository timesheetRepository;
-    private final AuthClient  authClient;
+    private final AuthClient authClient;
     private final NotificationProducer producer;
     private final JwtTokenUtil util;
 
@@ -55,7 +55,6 @@ public class TimesheetServiceImpl implements TimesheetService {
         this.util = util;
     }
 
-    //R
     @Override
     @Transactional
     public ApiResponse<TimesheetResponse> saveDraft(TimesheetRequest req, Long userId) {
@@ -87,7 +86,7 @@ public class TimesheetServiceImpl implements TimesheetService {
             return ApiResponse.failure(validationError, 400);
         }
 
-        String userName = getCurrentUsername();
+        String userName = fetchFullName(userId, getCurrentUsername());
         double totalHours = calculateTotalHours(req.getEntries());
 
         Timesheet ts = existingDraft != null ? existingDraft : new Timesheet();
@@ -121,7 +120,6 @@ public class TimesheetServiceImpl implements TimesheetService {
         );
     }
 
-
     @Override
     @Transactional
     public ApiResponse<Void> logTimeSheet(TimesheetRequest req, Long userId) {
@@ -142,7 +140,6 @@ public class TimesheetServiceImpl implements TimesheetService {
             return ApiResponse.failure("Timesheet already exists for this period", 409);
         }
 
-        // <-- ADDED: Check agar is period ka DRAFT pehle se saved hai
         Timesheet existingDraft = timesheetRepository
                 .findTopByUserIdAndStartDateAndEndDateAndTimesheetTypeAndStatusOrderByIdDesc(
                         userId, start, end, type, TimesheetStatus.DRAFT)
@@ -154,7 +151,7 @@ public class TimesheetServiceImpl implements TimesheetService {
             return ApiResponse.failure(validationError, 400);
         }
 
-        String userName = getCurrentUsername();
+        String userName = fetchFullName(userId, getCurrentUsername());
         double totalHours = calculateTotalHours(req.getEntries());
 
         try {
@@ -164,7 +161,7 @@ public class TimesheetServiceImpl implements TimesheetService {
             ts.setProjectName(req.getProjectName() != null ? req.getProjectName() : req.getProjectId());
             ts.setProjectId(req.getProjectId());
             ts.setJob(req.getJob());
-            ts.setWorkItem(req.getWorkItem()); // <-- ADDED
+            ts.setWorkItem(req.getWorkItem());
             ts.setStartDate(start);
             ts.setEndDate(end);
             ts.setTimesheetType(type);
@@ -193,7 +190,6 @@ public class TimesheetServiceImpl implements TimesheetService {
         return ApiResponse.success("Timesheet raised successfully", null, 200);
     }
 
-
     @Override
     @Transactional
     public ApiResponse<TimesheetResponse> getTimesheet(
@@ -218,9 +214,9 @@ public class TimesheetServiceImpl implements TimesheetService {
 
         List<Timesheet> candidates = timesheetType != null
                 ? timesheetRepository.findByUserIdAndStartDateAndEndDateAndTimesheetTypeOrderByIdDesc(
-                userId, start, end, timesheetType)
+                        userId, start, end, timesheetType)
                 : timesheetRepository.findByUserIdAndStartDateAndEndDateOrderByIdDesc(
-                userId, start, end);
+                        userId, start, end);
 
         Timesheet ts = pickBestTimesheet(candidates);
 
@@ -240,12 +236,11 @@ public class TimesheetServiceImpl implements TimesheetService {
         );
     }
 
-
     // HISTORY
     @Override
     @Transactional
     public ApiResponse<List<TimesheetHistoryResponse>> getTimesheetHistory(Long userId) {
-        List<Timesheet> list = timesheetRepository.findByUserIdOrderByIdDesc(userId); // <-- UPDATED (CRM-1203): Employee ko apni DRAFT + PENDING + APPROVED + REJECTED history dikhegi
+        List<Timesheet> list = timesheetRepository.findByUserIdOrderByIdDesc(userId);
         return ApiResponse.success(
                 "Timesheet history fetched",
                 list.stream().map(this::mapToHistory).toList(),
@@ -253,12 +248,10 @@ public class TimesheetServiceImpl implements TimesheetService {
         );
     }
 
-
     @Override
     @Transactional
     public ApiResponse<List<TimesheetHistoryResponse>> getAllTimesheetHistory() {
-        List<Timesheet> list = timesheetRepository.findByStatusNotOrderByIdDesc(
-                TimesheetStatus.DRAFT); // <-- UPDATED (pehle findAll tha)
+        List<Timesheet> list = timesheetRepository.findByStatusNotOrderByIdDesc(TimesheetStatus.DRAFT);
         return ApiResponse.success(
                 "All timesheets fetched",
                 list.stream().map(this::mapToHistory).toList(),
@@ -266,20 +259,49 @@ public class TimesheetServiceImpl implements TimesheetService {
         );
     }
 
+    @Transactional
+    public ApiResponse<TimesheetDetailsResponse> getTimesheetDetails(
+            Long timesheetId, Long managerUserId) {
 
+        Timesheet ts = timesheetRepository.findById(timesheetId).orElse(null);
 
+        if (ts == null) {
+            return ApiResponse.failure("Timesheet not found", 404);
+        }
 
+        List<TimesheetEntry> dailyEntries =
+                timesheetEntryRepository.findByTimesheetId(timesheetId);
 
-//    @Override
-//    @Transactional
-//    public ApiResponse<List<TimesheetHistoryResponse>> getAllTimesheetHistory() {
-//        List<Timesheet> list = timesheetRepository.findAll();
-//        return ApiResponse.success(
-//                "All timesheets fetched",
-//                list.stream().map(this::mapToHistory).toList(),
-//                200
-//        );
-//    }
+        List<TimesheetDetailsResponse.DailyEntry> entries =
+                dailyEntries.stream()
+                        .map(entry -> TimesheetDetailsResponse.DailyEntry.builder()
+                                .workDate(entry.getWorkDate())
+                                .hoursWorked(entry.getHoursWorked())
+                                .projectName(entry.getProjectName())
+                                .job(ts.getJob() != null ? ts.getJob().name() : null)
+                                .workItem(entry.getWorkItem())
+                                .description(entry.getDescription())
+                                .build())
+                        .toList();
+
+        TimesheetDetailsResponse details = TimesheetDetailsResponse.builder()
+                .id(ts.getId())
+                .employeeId(ts.getUserId())
+                .employeeName(ts.getEmployeeName())
+                .projectName(ts.getProjectName())
+                .job(ts.getJob() != null ? ts.getJob().toString() : null)
+                .type(ts.getTimesheetType() != null
+                        ? ts.getTimesheetType().toString() : null)
+                .status(ts.getStatus() != null
+                        ? ts.getStatus().toString() : null)
+                .startDate(ts.getStartDate())
+                .endDate(ts.getEndDate())
+                .totalHours(ts.getTotalHours())
+                .entries(entries)
+                .build();
+
+        return ApiResponse.success("Timesheet details fetched", details, 200);
+    }
 
     // =========================
     // APPROVAL FLOW
@@ -294,18 +316,17 @@ public class TimesheetServiceImpl implements TimesheetService {
         ts.setEditable(false);
         timesheetRepository.save(ts);
 
-        // Send email notification via NotificationProducer
-        try{
-            Map<String , Object> employee = authClient.getUserById(ts.getUserId());
-            if(employee != null && employee.get("email") != null){
+        try {
+            Map<String, Object> employee = authClient.getUserById(ts.getUserId());
+            if (employee != null && employee.get("email") != null) {
                 producer.sendNotification(NotificationEvent.builder()
                         .to(employee.get("email").toString())
                         .subject("Timesheet Approved")
-                        .body(String.format("Your Timesheet for %s to %s has been approved.",ts.getStartDate(),
+                        .body(String.format("Your Timesheet for %s to %s has been approved.", ts.getStartDate(),
                                 ts.getEndDate()))
                         .build());
             }
-        }catch(Exception e){
+        } catch (Exception e) {
             System.out.println("failed to send approval email: " + e.getMessage());
         }
 
@@ -322,63 +343,23 @@ public class TimesheetServiceImpl implements TimesheetService {
         Timesheet ts = timesheetRepository.findById(timesheetId).orElse(null);
         if (ts == null) return ApiResponse.failure("Timesheet not found", 404);
 
-        if(reason == null || reason.isEmpty()){
+        if (reason == null || reason.isEmpty()) {
             return ApiResponse.failure("Rejection reason is mandatory", 404);
         }
-
-        // here I have update user Data
-        String rejectedByName = null;
-
-        try {
-            Map<String, Object> response  = authClient.getUserById(approverUserId);
-            System.out.println("approverUserId = " + approverUserId + ", adminData = " + response);
-
-            // <-- fetch details from the data
-            Map<String, Object> adminData = response;
-            if (response != null && response.get("data") instanceof Map<?, ?> dataMap) {
-                adminData = (Map<String, Object>) dataMap;
-            }
-
-            if (adminData != null) {
-                String first = adminData.get("firstName") != null ? adminData.get("firstName").toString() : "";
-                String last = adminData.get("lastName") != null ? adminData.get("lastName").toString() : "";
-                rejectedByName = (first + " " + last).trim();
-
-                if (rejectedByName.isEmpty() && adminData.get("name") != null) {
-                    rejectedByName = adminData.get("name").toString();
-                }
-
-                if (rejectedByName.isEmpty() && adminData.get("username") != null) {
-                    rejectedByName = adminData.get("username").toString();
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Failed to fetch approver details: " + e.getMessage());
-        }
-
-        if (rejectedByName == null || rejectedByName.isEmpty()) {
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            if (auth != null && auth.getCredentials() instanceof String token) {
-                rejectedByName = util.getUsername(token);
-            }
-        }
-
 
         ts.setStatus(TimesheetStatus.REJECTED);
         ts.setEditable(true);
         ts.setRejectionReason(reason);
-        ts.setRejectedBy(rejectedByName);
-        ts.setRejectedAt(LocalDateTime.now());
         timesheetRepository.save(ts);
 
-        // Send email notification via NotificationProducer
         try {
             Map<String, Object> employee = authClient.getUserById(ts.getUserId());
             if (employee != null && employee.get("email") != null) {
                 producer.sendNotification(NotificationEvent.builder()
                         .to(employee.get("email").toString())
                         .subject("Timesheet Rejected")
-                        .body(String.format("Your timesheet for %s to %s has been rejected. Reason: %s", ts.getStartDate(), ts.getEndDate(), reason))  // ✅ NEW
+                        .body(String.format("Your timesheet for %s to %s has been rejected. Reason: %s",
+                                ts.getStartDate(), ts.getEndDate(), reason))
                         .build());
             }
         } catch (Exception e) {
@@ -390,16 +371,8 @@ public class TimesheetServiceImpl implements TimesheetService {
 
     private TimesheetHistoryResponse mapToHistory(Timesheet t) {
         String empName = t.getEmployeeName();
-        // Smart Fallback for existing DB rows where employeeName was null:
-        if (empName == null && t.getUserId() != null) {
-            try {
-                Map<String, Object> user = authClient.getUserById(t.getUserId());
-                if (user != null) {
-                    empName = (String) user.getOrDefault("username", user.get("email"));
-                }
-            } catch (Exception e) {
-                empName = "Employee #" + t.getUserId();
-            }
+        if (empName == null || empName.isBlank() || empName.contains("@") || empName.startsWith("Employee #")) {
+            empName = fetchFullName(t.getUserId(), "Employee #" + t.getUserId());
         }
 
         return TimesheetHistoryResponse.builder()
@@ -413,16 +386,42 @@ public class TimesheetServiceImpl implements TimesheetService {
                 .timesheetType(t.getTimesheetType())
                 .status(t.getStatus().toString())
                 .rejectionReason(t.getRejectionReason())
-                .rejectedBy(t.getRejectedBy())
-                .rejectedAt(t.getRejectedAt())
                 .build();
     }
 
-
+    // ========================================================
     // EMAIL FEIGN CLIENT HELPER METHOD
+    // ========================================================
+    private String fetchFullName(Long userId, String fallback) {
+        if (userId == null) return fallback;
+        try {
+            Map<String, Object> response = authClient.getUserById(userId);
+            if (response == null) return fallback;
+
+            Map<String, Object> user = response;
+            if (response.get("data") instanceof Map<?, ?> dataMap) {
+                user = (Map<String, Object>) dataMap;
+            }
+
+            String first = user.get("firstName") != null ? user.get("firstName").toString().trim() : "";
+            String last = user.get("lastName") != null ? user.get("lastName").toString().trim() : "";
+            String fullName = (first + " " + last).trim();
+            if (!fullName.isEmpty()) {
+                return fullName;
+            }
+
+            Object username = user.get("username");
+            if (username != null && !username.toString().isBlank() && !username.toString().contains("@")) {
+                return username.toString().trim();
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to fetch employee name for userId " + userId + ": " + e.getMessage());
+        }
+        return fallback;
+    }
+
     private void sendSubmitEmail(Timesheet ts, LocalDate start, LocalDate end) {
         try {
-            // Retrieve employee details dynamically via FeignClient
             Map<String, Object> employee = authClient.getUserById(ts.getUserId());
             String empName = "Employee";
             if (employee != null) {
@@ -439,7 +438,6 @@ public class TimesheetServiceImpl implements TimesheetService {
             String body = String.format("%s has submitted the timesheet for %s to %s (%s Hours). Please review.",
                     empName, startStr, endStr, ts.getTotalHours());
 
-            // Retrieve managers list dynamically via FeignClient (ROLE_ADMIN)
             List<Map<String, Object>> managers = authClient.getManagers();
             for (Map<String, Object> mgr : managers) {
                 Object emailObj = mgr.get("email");
@@ -456,7 +454,7 @@ public class TimesheetServiceImpl implements TimesheetService {
         }
     }
 
-    //HELPER METHODS
+    // HELPER METHODS
     private LocalDate[] normalizeDateRange(LocalDate startDate, LocalDate endDate, TimesheetType type) {
         if (startDate == null) return null;
         if (type == TimesheetType.WEEKLY) {
@@ -521,6 +519,9 @@ public class TimesheetServiceImpl implements TimesheetService {
                         .workDate(e.getWorkDate())
                         .hoursWorked(e.getHoursWorked() != null ? e.getHoursWorked() : 0.0)
                         .taskDescription(e.getTaskDescription())
+                        .description(e.getTaskDescription())
+                        .projectName(ts.getProjectName())
+                        .workItem(ts.getWorkItem())
                         .userId(userId)
                         .timesheet(ts)
                         .build())
@@ -553,7 +554,7 @@ public class TimesheetServiceImpl implements TimesheetService {
                         .id(e.getId())
                         .workDate(e.getWorkDate())
                         .hoursWorked(e.getHoursWorked())
-                        .taskDescription(e.getTaskDescription())
+                        .taskDescription(e.getTaskDescription() != null ? e.getTaskDescription() : e.getDescription())
                         .build())
                 .toList();
 
@@ -594,5 +595,4 @@ public class TimesheetServiceImpl implements TimesheetService {
                 .entries(Collections.emptyList())
                 .build();
     }
-
 }

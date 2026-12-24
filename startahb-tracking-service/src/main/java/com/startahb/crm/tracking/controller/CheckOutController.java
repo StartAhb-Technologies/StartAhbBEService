@@ -20,13 +20,13 @@ public class CheckOutController {
     private final CheckOutService checkOutService;
 
     @PostMapping("/checkin")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<CheckOutResponse> checkIn() {
         return ResponseEntity.ok(checkOutService.checkIn(getUserId()));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<CheckOutResponse> checkOut(
             @RequestParam String totalHours) {
         return ResponseEntity.ok(
@@ -35,7 +35,7 @@ public class CheckOutController {
     }
 
     @GetMapping("/status")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<CheckOutStatusResponse> status() {
         return ResponseEntity.ok(
                 checkOutService.getCheckOutStatus(getUserId())
@@ -43,7 +43,7 @@ public class CheckOutController {
     }
 
     @GetMapping("/weekly")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<List<Map<String, Object>>> weekly() {
         return ResponseEntity.ok(
                 checkOutService.getWeeklyAttendanceData(getUserId())

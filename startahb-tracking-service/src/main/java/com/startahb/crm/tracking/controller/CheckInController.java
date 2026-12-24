@@ -18,14 +18,14 @@ public class CheckInController {
     private final CheckInService checkInService;
 
     @PostMapping
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<CheckInResponse> checkIn() {
         String userId = getCurrentUserId();
         return ResponseEntity.ok(checkInService.checkIn(userId));
     }
 
     @GetMapping("/status")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<StatusResponse> getStatus() {
         String userId = getCurrentUserId();
         return ResponseEntity.ok(checkInService.getStatus(userId));
