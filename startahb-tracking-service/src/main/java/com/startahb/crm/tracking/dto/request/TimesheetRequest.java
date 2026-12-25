@@ -25,7 +25,9 @@ public class TimesheetRequest {
 
     private Job job; // Dev ,test
 
-    private String projectId;  // to maintain which entry belongs to which project
+    private String projectId; // to maintain which entry belongs to which project
+
+    private String description;
 
     private String workItem;
 

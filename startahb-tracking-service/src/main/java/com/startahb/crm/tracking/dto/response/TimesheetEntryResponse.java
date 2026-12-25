@@ -17,4 +17,7 @@ public class TimesheetEntryResponse {
     private LocalDate workDate;
     private double hoursWorked;
     private String taskDescription;
+    private String projectName;
+    private String job;
+    private String workItem;
 }

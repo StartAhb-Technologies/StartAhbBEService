@@ -30,6 +30,15 @@ public class TimesheetEntry {
     @Column(name = "task_description", length = 500)
     private String taskDescription;
 
+    @Column(name = "project_name")
+    private String projectName;
+
+    @Column(name = "work_item")
+    private String workItem;
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "timesheet_id")
     private Timesheet timesheet;

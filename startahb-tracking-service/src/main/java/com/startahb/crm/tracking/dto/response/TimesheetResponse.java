@@ -19,6 +19,7 @@ public class TimesheetResponse {
     private LocalDate startDate;
     private LocalDate endDate;
     private Double totalHours;
+    private String description;
     private String status;
     private String rejectionReason;
 

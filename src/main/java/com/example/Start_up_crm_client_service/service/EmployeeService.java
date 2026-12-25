@@ -15,5 +15,4 @@ public interface EmployeeService {
 
     EmployeeResponse updateEmployee(Long id, AddEmployeeRequest request, String clientCode);
     void deleteEmployee(Long id, String clientCode, String companyName);
-
 }

@@ -12,6 +12,9 @@ public interface AuthClient {
     @GetMapping("/api/v1/users/{id}")
     Map<String, Object> getUserById(@PathVariable("id") Long id);
 
+    @GetMapping("/api/v1/users/managers")
+    List  getManagers();
+}
     @GetMapping("/managers")
     List<Map<String, Object>> getManagers();
 }
