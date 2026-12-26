@@ -1,0 +1,59 @@
+### Maven ###
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### Spring Boot ###
+HELP.md
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse / STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Environment & Secrets ###
+.env
+.env.*
+!.env.example
+application-dev.yml
+application-dev.yaml
+application-local.yml
+application-local.yaml
+application-prod.yml
+application-prod.yaml
+
+### Runtime uploads (user-generated content) ###
+uploads/
+uploads1/
+policy-storage/
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### IntelliJ Run Configs ###
+.run/

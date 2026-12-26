@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: startahb-employee-service
+
+  security:
+    oauth2:
+      jwt:
+        issuer-uri: http://localhost:8080
+
+  datasource:
+    url: ${EMPLOYEE_DB_URL:jdbc:mysql://localhost:3306/startup_crm_employee_db}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+
+jwt:
+  secretKey: ${JWT_SECRET_KEY}
+  expirationMs: ${JWT_EXPIRATION_MS:3600000}  # Token expiration in milliseconds (1 hour)
+  refreshExpirationMs: ${JWT_REFRESH_EXPIRATION_MS:86400000}  # Refresh token expiration (24 hours)
+
+server:
+  port: 8092
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+
+
+logging:
+  level:
+    org.springframework.mail: DEBUG
