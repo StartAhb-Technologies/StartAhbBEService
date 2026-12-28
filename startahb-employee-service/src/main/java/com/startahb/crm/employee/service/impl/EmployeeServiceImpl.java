@@ -1,18 +1,22 @@
 package com.startahb.crm.employee.service.impl;
 
 import com.startahb.crm.employee.dto.request.EmployeeCreateRequest;
+import com.startahb.crm.employee.dto.response.EmployeeDirectoryItemResponse;
 import com.startahb.crm.employee.entity.Employee;
+import com.startahb.crm.employee.entity.EmployeeAuditLog;
+import com.startahb.crm.employee.repository.EmployeeAuditLogRepository;
 import com.startahb.crm.employee.repository.EmployeeRepository;
 import com.startahb.crm.employee.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.regex.Pattern;
-import java.math.BigDecimal;
 
-import java.util.Locale;
-import java.util.Objects;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +25,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private static final Pattern PAN_PATTERN = Pattern.compile("^[A-Z]{5}[0-9]{4}[A-Z]$");
 
     private final EmployeeRepository employeeRepository;
+    private final EmployeeAuditLogRepository auditLogRepository;
 
     @Override
     public void createEmployee(EmployeeCreateRequest request) {
@@ -99,6 +104,87 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .build();
 
         employeeRepository.save(employee);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeeDirectoryItemResponse> getDirectoryEmployees(String search, String role, Long managerId) {
+        List<Employee> employees = employeeRepository.searchDirectory(
+                trimToNull(search),
+                trimToNull(role),
+                managerId
+        );
+
+        Set<Long> managerIds = employees.stream()
+                .map(Employee::getManagerId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<Long, String> managerNames = managerIds.isEmpty()
+                ? Collections.emptyMap()
+                : employeeRepository.findAllById(managerIds).stream()
+                .collect(Collectors.toMap(Employee::getId, Employee::getName));
+
+        return employees.stream()
+                .map(emp -> {
+                    String resolvedManagerName = emp.getManagerName() != null
+                            ? emp.getManagerName()
+                            : managerNames.getOrDefault(emp.getManagerId(), "Admin Direct");
+                    return toDirectoryResponse(emp, resolvedManagerName);
+                })
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public EmployeeDirectoryItemResponse reassignManager(Long employeeId, Long newManagerId, Long performedBy) {
+        if (employeeId.equals(newManagerId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Employee cannot be their own reporting manager.");
+        }
+
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found."));
+
+        Employee newManager = employeeRepository.findById(newManagerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selected manager not found."));
+
+        if (!"ACTIVE".equalsIgnoreCase(newManager.getAccountStatus())
+                || (!"MANAGER".equalsIgnoreCase(newManager.getRole()) && !"ADMIN".equalsIgnoreCase(newManager.getRole()))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selected user is not an active Manager or Admin.");
+        }
+
+        Long oldManagerId = employee.getManagerId();
+        if (Objects.equals(oldManagerId, newManagerId)) {
+            return toDirectoryResponse(employee, newManager.getName());
+        }
+
+        employee.setManagerId(newManagerId);
+        employee.setManagerName(newManager.getName());
+        employeeRepository.save(employee);
+
+        auditLogRepository.save(EmployeeAuditLog.builder()
+                .employeeId(employeeId)
+                .action("MANAGER_REASSIGNED")
+                .oldManagerId(oldManagerId)
+                .newManagerId(newManagerId)
+                .performedBy(performedBy)
+                .build());
+
+        return toDirectoryResponse(employee, newManager.getName());
+    }
+
+    private EmployeeDirectoryItemResponse toDirectoryResponse(Employee emp, String managerName) {
+        return EmployeeDirectoryItemResponse.builder()
+                .id(emp.getId())
+                .empCode(emp.getEmployeeId())
+                .name(emp.getName())
+                .email(emp.getEmail())
+                .department(emp.getDepartment())
+                .role(emp.getRole())
+                .managerId(emp.getManagerId())
+                .managerName(managerName)
+                .status(emp.getAccountStatus())
+                .build();
     }
 
     private String trimToNull(String value) {
