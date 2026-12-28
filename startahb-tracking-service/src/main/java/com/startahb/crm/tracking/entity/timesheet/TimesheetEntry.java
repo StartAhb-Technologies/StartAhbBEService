@@ -27,6 +27,9 @@ public class TimesheetEntry {
     @Column(name = "hours_worked")
     private Double hoursWorked;
 
+    @Column(name = "task_description", length = 500)
+    private String taskDescription;
+
     @Column(name = "project_name")
     private String projectName;
 
