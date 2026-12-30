@@ -30,7 +30,8 @@ public class EmployeeCreateRequest {
     private String domainMail;
 
     // EMPDIR-102 additional profile fields
-    private String department;
+    @Positive(message = "departmentId must be positive")
+    private Long departmentId;
     private LocalDate joiningDate;
 
     @Pattern(regexp = "^(?i)(ACTIVE|INACTIVE)?$", message = "accountStatus must be ACTIVE or INACTIVE")

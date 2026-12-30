@@ -4,10 +4,12 @@ package com.startahb.crm.employee.service.impl;
 import com.startahb.crm.employee.dto.request.EmployeeCreateRequest;
 import com.startahb.crm.employee.dto.response.EmployeeDirectoryItemResponse;
 import com.startahb.crm.employee.dto.response.EmployeeResponse;
+import com.startahb.crm.employee.entity.Department;
 import com.startahb.crm.employee.entity.Employee;
 import com.startahb.crm.employee.entity.EmployeeAuditLog;
 import com.startahb.crm.employee.repository.EmployeeAuditLogRepository;
 import com.startahb.crm.employee.repository.EmployeeRepository;
+import com.startahb.crm.employee.service.DepartmentService;
 import com.startahb.crm.employee.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final EmployeeAuditLogRepository auditLogRepository;
+    private final DepartmentService departmentService;
 
     @Override
     public void createEmployee(EmployeeCreateRequest request) {
@@ -86,6 +89,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         String normalizedRole = trimToNull(request.getRole());
         normalizedRole = normalizedRole != null ? normalizedRole.toUpperCase(Locale.ROOT) : null;
 
+        Department resolvedDepartment = request.getDepartmentId() != null
+                ? departmentService.getDepartmentEntityById(request.getDepartmentId())
+                : null;
+
         Employee employee = Employee.builder()
                 .userId(request.getUserId())
                 .name(trimToNull(request.getName()))
@@ -96,7 +103,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .designation(trimToNull(request.getDesignation()))
                 .organizationId(trimToNull(request.getOrganizationId()))
                 .domainMail(trimToNull(request.getDomainMail()))
-                .department(trimToNull(request.getDepartment()))
+                .department(resolvedDepartment)
                 .joiningDate(request.getJoiningDate())
                 .accountStatus(normalizedStatus)
                 .annualCtc(annualCtc)
@@ -183,7 +190,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .empCode(emp.getEmployeeId())
                 .name(emp.getName())
                 .email(emp.getEmail())
-                .department(emp.getDepartment())
+                .department(emp.getDepartment() != null ? emp.getDepartment().getName() : null)
                 .role(emp.getRole())
                 .managerId(emp.getManagerId())
                 .managerName(managerName)
