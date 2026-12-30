@@ -46,8 +46,12 @@ public class Employee {
 
     private String panNumber;
     private String workLocation;
-    private Long managerId;
-    private String managerName;
-    private String role;
 
+    @Column(name = "manager_id")
+    private Long managerId;
+
+    private String managerName;
+
+    @Column(nullable = false)
+    private String role; // EMPLOYEE, HR, MANAGER, ADMIN
 }
