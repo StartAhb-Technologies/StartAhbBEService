@@ -37,7 +37,11 @@ public class Employee {
     private String domainMail;
 
     // EMPDIR-102 additional profile fields
-    private String department;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
+    private Department department;
+
     private LocalDate joiningDate;
     private String accountStatus;
 
