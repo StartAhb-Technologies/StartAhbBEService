@@ -4,4 +4,5 @@ public enum TimesheetStatus {
     PENDING,
     APPROVED,
     REJECTED,
+    DRAFT,
 }

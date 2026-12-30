@@ -1,6 +1,4 @@
 package com.startahb.crm.tracking.entity.timesheet;
-
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,7 +16,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class Timesheet {
 
-    @Id
+     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -51,6 +49,12 @@ public class Timesheet {
     private Job job;
 
     private String projectId;
+
+    @Column(name = "work_item")
+    private String workItem;
+
+    @Column(name = "description", length = 500)
+    private String description;
 
     @Column(name = "is_editable", nullable = false)
     private boolean editable = true;

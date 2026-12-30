@@ -4,6 +4,7 @@ import com.startahb.crm.tracking.dto.request.TimesheetRequest;
 import com.startahb.crm.tracking.dto.response.ApiResponse;
 import com.startahb.crm.tracking.dto.response.TimesheetHistoryResponse;
 import com.startahb.crm.tracking.dto.response.TimesheetResponse;
+import com.startahb.crm.tracking.entity.timesheet.TimesheetType;
 import com.startahb.crm.tracking.service.impl.TimesheetServiceImpl;
 import com.startahb.crm.tracking.util.JwtTokenUtil;
 import org.springframework.http.HttpStatus;
@@ -28,7 +29,6 @@ public class TimesheetController {
         this.jwtTokenUtil = jwtTokenUtil;
     }
 
-    
     @PostMapping(path = "/log")
     public ResponseEntity<ApiResponse<Void>> fillTimesheetEntry(
             @RequestBody TimesheetRequest timesheetRequest) {
@@ -42,14 +42,16 @@ public class TimesheetController {
     @GetMapping("/view")
     public ResponseEntity<ApiResponse<TimesheetResponse>> getTimesheet(
             @RequestParam("startDate") LocalDate startDate,
-            @RequestParam("endDate") LocalDate endDate) {
+            @RequestParam("endDate") LocalDate endDate,
+            @RequestParam(value = "timesheetType", required = false) TimesheetType timesheetType) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Long userId = jwtTokenUtil.getUserIdFromToken((String) auth.getCredentials());
 
         return ResponseEntity.ok(
-                timesheetServiceImpl.getTimesheet(userId, startDate, endDate)
+                timesheetServiceImpl.getTimesheet(userId, startDate, endDate, timesheetType)
         );
     }
+
 
     @GetMapping("/history")
     public ResponseEntity<ApiResponse<List<TimesheetHistoryResponse>>> getTimesheetHistory() {
@@ -124,5 +126,16 @@ public class TimesheetController {
         Long userId = jwtTokenUtil.getUserIdFromToken(token);
         return ResponseEntity.status(HttpStatus.OK)
                         .body(timesheetServiceImpl.rejectTimesheet(timesheetId, userId, reason));
+    }
+
+
+    @PostMapping(path = "/draft")
+    public ResponseEntity<ApiResponse<TimesheetResponse>> saveTimesheetDraft(
+            @RequestBody TimesheetRequest timesheetRequest) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Long userId = jwtTokenUtil.getUserIdFromToken((String) auth.getCredentials());
+        ApiResponse<TimesheetResponse> res = timesheetServiceImpl.saveDraft(timesheetRequest, userId);
+        HttpStatus status = res.isSuccess() ? HttpStatus.OK : HttpStatus.valueOf(res.getStatusCode());
+        return ResponseEntity.status(status).body(res);
     }
 }

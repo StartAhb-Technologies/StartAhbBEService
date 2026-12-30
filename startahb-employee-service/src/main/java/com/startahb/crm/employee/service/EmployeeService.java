@@ -1,10 +1,13 @@
+
 package com.startahb.crm.employee.service;
 
 import com.startahb.crm.employee.dto.request.EmployeeCreateRequest;
 import com.startahb.crm.employee.dto.response.EmployeeDirectoryItemResponse;
 
 import java.util.List;
+import com.startahb.crm.employee.dto.response.EmployeeResponse;
 
+import java.util.List;
 
 public interface EmployeeService {
 
@@ -13,7 +16,7 @@ public interface EmployeeService {
 
     EmployeeDirectoryItemResponse reassignManager(Long employeeId, Long newManagerId, Long performedBy);
 
-
 }
+
 
 
